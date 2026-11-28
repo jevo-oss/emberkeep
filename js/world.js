@@ -122,11 +122,11 @@ export function buildWorld(scene) {
     // statue outside the door
     const sx = cx - 8.2, sz = cz + (cz < 64 ? 4.5 : -4.5); st.box(sx, 0.4, sz, 1.1, 0.8, 1.1, '#6e6c68'); if (A.knight) { const ks = size('knight'), kk = 2.2 / ks.y; putB('knight', sx, sz, ks.x * kk, 2.2, ks.z * kk, Math.PI / 2, 0.85, 0.8); } else st.cyl(sx, 1.25, sz, 0.22, 0.9, '#8a8884', 8, 0, 0, 0, 1.2).sph(sx, 1.85, sz, 0.17, '#8a8884').cyl(sx + 0.25, 1.4, sz + 0.1, 0.04, 1.4, '#8a8884', 5, 0, 0.3); rect(sx - 0.6, sz - 0.6, sx + 0.6, sz + 0.6); }
   // Fountain
-  if (A.fountain) putB('fountain', 56, 40, 6.8, 3.4, 6.8); else st.cyl(56, 0.3, 40, 3.2, 0.6, STONE, 16).cyl(56, 0.55, 40, 2.8, 0.06, '#3a78b8', 16).cyl(56, 1.0, 40, 0.5, 1.0, STONE, 10).cyl(56, 1.55, 40, 1.4, 0.2, STONE, 14).cyl(56, 1.67, 40, 1.2, 0.05, '#4a8ac8', 14).cyl(56, 2.2, 40, 0.25, 1.0, STONE, 8).sph(56, 2.8, 40, 0.3, '#5a9ad0');
+  if (A.fountain) { const fs = size('fountain'); putB('fountain', 56, 40, 7.2, 7.2 * fs.y / fs.x, 7.2 * fs.z / fs.x); } else st.cyl(56, 0.3, 40, 3.2, 0.6, STONE, 16).cyl(56, 0.55, 40, 2.8, 0.06, '#3a78b8', 16).cyl(56, 1.0, 40, 0.5, 1.0, STONE, 10).cyl(56, 1.55, 40, 1.4, 0.2, STONE, 14).cyl(56, 1.67, 40, 1.2, 0.05, '#4a8ac8', 14).cyl(56, 2.2, 40, 0.25, 1.0, STONE, 8).sph(56, 2.8, 40, 0.3, '#5a9ad0');
   circ(56, 40, 3.3); mm.push({ t: 'fount', x: 56, z: 40 });
   if (A.stall) { for (const [x, z, r] of [[46.8, 37, Math.PI / 2], [46.8, 43, Math.PI / 2], [65.2, 37, -Math.PI / 2], [65.2, 43, -Math.PI / 2]]) { putB('stall', x, z, 3.2, 3, 2.2, r); rect(x - 1.3, z - 1.4, x + 1.3, z + 1.4); } }
   // hedges like a formal garden along the road
-  const bush = (x, z, s = 0.75) => { if (A.oak) { putB('oak', x, z, 1.7 * s, 1.15 * s, 1.7 * s, rnd() * 6, 0.95, -0.25 * s); circ(x, z, 0.75 * s); return; } st.sph(x, 0.55 * s, z, 0.8 * s, '#2e4a16', 0.85).sph(x - 0.25 * s, 0.75 * s, z + 0.2 * s, 0.5 * s, '#38561c', 0.9).sph(x + 0.3 * s, 0.7 * s, z - 0.15 * s, 0.45 * s, '#26400f', 0.9); circ(x, z, 0.75 * s); };
+  const bush = (x, z, s = 0.75) => { if (A.bush) { putB('bush', x, z, 2.0 * s, 1.35 * s, 2.0 * s, rnd() * 6, 0.9 + rnd() * 0.15, 0); circ(x, z, 0.75 * s); return; } st.sph(x, 0.55 * s, z, 0.8 * s, '#2e4a16', 0.85).sph(x - 0.25 * s, 0.75 * s, z + 0.2 * s, 0.5 * s, '#38561c', 0.9).sph(x + 0.3 * s, 0.7 * s, z - 0.15 * s, 0.45 * s, '#26400f', 0.9); circ(x, z, 0.75 * s); };
   for (const z of [47, 49.5, 52, 54.5]) { bush(51.2, z); bush(60.8, z); } for (const z of [73, 75.5, 78]) { bush(51.2, z); bush(60.8, z); }
   bush(62, 59.5, 0.9); bush(62, 69, 0.9); bush(50, 69, 0.9); bush(52.5, 58.2, 0.9);
   // houses (cottages)
@@ -136,10 +136,11 @@ export function buildWorld(scene) {
   // chapel + graveyard
   if (A.chapel) { const cs = size('chapel'); putB('chapel', 92, 25, cs.x > cs.z ? 14 : 9, 7.5, cs.x > cs.z ? 9 : 14, cs.x > cs.z ? Math.PI / 2 : 0); } else { wb.tbox(92, 2.2, 24, 8, 4.4, 12, BRICK, 0, 1.3); prism(st, 92, 4.4, 24, 12.4, 3, 8.6, SLATE); wb.tbox(92, 4, 30.6, 3, 8, 3, BRICK, 0, 1.3); st.cone(92, 10, 30.6, 2.2, 4, SLATE, 4, Math.PI / 4).box(92, 12.4, 30.6, 0.12, 1, 0.12, GOLD).box(92, 12.6, 30.6, 0.6, 0.12, 0.12, GOLD);
   st.box(92, 1.4, 32.15, 1.6, 2.8, 0.08, WOOD2); } rect(87.6, 17.6, 96.4, 32.4); mm.push({ t: 'house', x: 92, z: 25, w: 8, d: 15 });
-  const fence = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(x1 - x0, z1 - z0); for (let i = 0; i <= L; i += 1.5) { const px = x0 + (x1 - x0) * i / L, pz = z0 + (z1 - z0) * i / L; st.box(px, 0.45, pz, 0.12, 0.9, 0.12, WOOD); }
+  const fence = (x0, z0, x1, z1, kind = 'fence') => { const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(x1 - x0, z1 - z0);
+    if (A[kind]) { const fs = size(kind), n = Math.max(1, Math.round(L / (kind === 'fence' ? 2.2 : 2.0))), seg = L / n, hh = kind === 'fence' ? 1.0 : 1.25; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; putB(kind, x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, seg * 1.02, hh, hh * fs.z / fs.y, a - Math.PI / 2, 0.9 + rnd() * 0.15); } for (let i = 0; i <= L; i += 0.5) B(x0 + (x1 - x0) * i / L, z0 + (z1 - z0) * i / L); return; } for (let i = 0; i <= L; i += 1.5) { const px = x0 + (x1 - x0) * i / L, pz = z0 + (z1 - z0) * i / L; st.box(px, 0.45, pz, 0.12, 0.9, 0.12, WOOD); }
     st.box((x0 + x1) / 2, 0.65, (z0 + z1) / 2, 0.06, 0.08, L, WOOD2, a).box((x0 + x1) / 2, 0.35, (z0 + z1) / 2, 0.06, 0.08, L, WOOD2, a); for (let i = 0; i <= L; i += 0.5) B(x0 + (x1 - x0) * i / L, z0 + (z1 - z0) * i / L); };
-  fence(86, 34, 104, 34); fence(86, 34, 86, 46); fence(104, 34, 104, 46); fence(86, 46, 93, 46); fence(97, 46, 104, 46);
-  for (let z = 36.5; z < 45; z += 2.6) for (let x = 88.5; x < 103; x += 2.4) if (rnd() < 0.8) { const r = (rnd() - 0.5) * 0.3; if (A.grave) putH('grave', x, z, 1.15 + rnd() * 0.2, r); else st.box(x, 0.45, z, 0.6, 0.9, 0.16, '#7e7e78', r).cyl(x, 0.9, z, 0.3, 0.16, '#7e7e78', 10, r, Math.PI / 2); B(x, z); }
+  fence(86, 34, 104, 34, 'ifence'); fence(86, 34, 86, 46, 'ifence'); fence(104, 34, 104, 46, 'ifence'); fence(86, 46, 93, 46, 'ifence'); fence(97, 46, 104, 46, 'ifence');
+  for (let z = 36.5; z < 45; z += 2.6) for (let x = 88.5; x < 103; x += 2.4) if (rnd() < 0.8) { const r = (rnd() - 0.5) * 0.3; if (A.grave) { if (rnd() < 0.6) putH('grave', x, z, 1.1 + rnd() * 0.25, r); else putH('gravemk', x, z, 1.2 + rnd() * 0.2, r); } else st.box(x, 0.45, z, 0.6, 0.9, 0.16, '#7e7e78', r).cyl(x, 0.9, z, 0.3, 0.16, '#7e7e78', 10, r, Math.PI / 2); B(x, z); }
   // farm + windmill
   fence(77, 89, 95, 89); fence(77, 89, 77, 107);
   [[88, 92], [90, 100]].forEach(([x, z]) => { st.cyl(x, 0.6, z, 1.0, 1.2, '#c8a848', 10).cone(x, 1.5, z, 1.0, 0.7, '#c0a040', 10); circ(x, z, 1.1); });
@@ -173,7 +174,7 @@ export function buildWorld(scene) {
   // riverside fences (east bank) like a towpath
   for (const [z0, z1] of [[8, bz - 3.5], [bz + 3.5, 60], [66, 104]]) { const pts = []; for (let z = z0; z <= z1; z += 2) pts.push([riverX(z) + RW + 1.5, z]); for (let i = 0; i < pts.length - 1; i++) fence(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]); }
   // field rocks
-  for (let i = 0; i < 70; i++) { const x = 6 + rnd() * (W - 12), z = 6 + rnd() * (W - 12); if (!free(x, z)) continue; const r = 0.3 + rnd() * 0.45; st.dodo(x, 0.05, z, r, rnd() < 0.5 ? '#6e6c66' : '#7c7a72', 0.62, rnd() * 6); if (r > 0.5) B(x, z); shade(x + 0.2, z + 0.25, r * 2.2, 0.3); }
+  for (let i = 0; i < 70; i++) { const x = 6 + rnd() * (W - 12), z = 6 + rnd() * (W - 12); if (!free(x, z)) continue; const r = 0.3 + rnd() * 0.45; if (A.rock) { putH(rnd() < 0.6 ? 'rock' : 'rockL', x, z, r * 1.5, rnd() * 6, 0.85 + rnd() * 0.25); if (r > 0.5) B(x, z); shade(x + 0.2, z + 0.25, r * 2.2, 0.3); continue; } st.dodo(x, 0.05, z, r, rnd() < 0.5 ? '#6e6c66' : '#7c7a72', 0.62, rnd() * 6); if (r > 0.5) B(x, z); shade(x + 0.2, z + 0.25, r * 2.2, 0.3); }
   scene.add(st.mesh());
   const wallMat = new THREE.MeshLambertMaterial({ map: stoneBricks(), vertexColors: true }); scene.add(wb.mesh(wallMat));
   // instanced trees: leafy oak (clustered spheres) and darker yew
@@ -184,7 +185,7 @@ export function buildWorld(scene) {
   for (const t of trees) shade(t[0] + 0.5, t[1] + 0.7, 2.6 * t[2], 0.5);
   const mk = (bld, list) => { const im = new THREE.InstancedMesh(bld.geo(), MATI, Math.max(1, list.length)); const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
     list.forEach(([x, z, s, r], i) => { m.compose(new THREE.Vector3(x, 0, z), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r), new THREE.Vector3(s, s * (0.9 + rnd() * 0.2), s)); im.setMatrixAt(i, m); const k = 0.85 + rnd() * 0.3; im.setColorAt(i, c.setRGB(k, k, k)); }); scene.add(im); };
-  if (false) { for (const t of trees) putH(t[4] ? 'yew' : 'oak', t[0], t[1], (t[4] ? 3.8 : 3.3) * t[2], t[3], 0.8 + rnd() * 0.3); }
+  if (A.oak) { for (const t of trees) putH(t[4] ? 'yew' : 'oak', t[0], t[1], (t[4] ? 4.4 : 4.6) * t[2], t[3], 0.8 + rnd() * 0.3); }
   else { mk(tA, trees.filter(t => !t[4])); mk(tB, trees.filter(t => t[4])); }
   { const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), Y = new THREE.Vector3(0, 1, 0);
     for (const n in PL) { const g = fit(n, 1); if (!g) continue; const sz = size(n), k = 1 / sz.y; const CH = {};
@@ -195,7 +196,7 @@ export function buildWorld(scene) {
   // ---------- scatter decoration (instanced): bones, skulls, tufts, flowers, mushrooms ----------
   // all scatter is merged into static, chunked, opaque meshes (one draw call per visible chunk, frustum culled)
   const SCB = {}; const _sm = new THREE.Matrix4(), _sq = new THREE.Quaternion(), _se = new THREE.Euler(), _sv = new THREE.Vector3(), _ss = new THREE.Vector3(), _snm = new THREE.Matrix3();
-  const SC = (bld, n, place, sMin = 0.8, sMax = 1.2, tilt = 0) => { const geo = bld.geo(), GP = geo.attributes.position, GN = geo.attributes.normal, GC = geo.attributes.color; let got = 0;
+  const SC = (bld, n, place, sMin = 0.8, sMax = 1.2, tilt = 0) => { let geo = bld.geo(); if (geo.index) geo = geo.toNonIndexed(); const GP = geo.attributes.position, GN = geo.attributes.normal, GC = geo.attributes.color; let got = 0;
     for (let i = 0; i < n * 6 && got < n; i++) { const pl = place(); if (!pl) continue; got++; const [x, z] = pl, s2 = sMin + rnd() * (sMax - sMin), k = 0.85 + rnd() * 0.3;
       _sm.compose(_sv.set(x, 0, z), _sq.setFromEuler(_se.set((rnd() - 0.5) * tilt, rnd() * 6.3, (rnd() - 0.5) * tilt)), _ss.set(s2, s2, s2)); _snm.getNormalMatrix(_sm);
       const key = ((x / 28) | 0) + ',' + ((z / 28) | 0); const B2 = SCB[key] || (SCB[key] = { p: [], n: [], c: [] });
@@ -212,7 +213,10 @@ export function buildWorld(scene) {
   const tuft = new LB(); for (let i = 0; i < 5; i++) { const a = i * 1.3; tuft.cone(Math.cos(a) * 0.1, 0.16, Math.sin(a) * 0.1, 0.05, 0.34 + (i % 2) * 0.12, i % 2 ? '#5a7628' : '#4a6620', 3, a, Math.cos(a) * 0.35, Math.sin(a) * 0.35); }
   const flower = new LB(); for (const [dx, dz, col] of [[0, 0, '#e8e8e0'], [0.18, 0.1, '#e8c840'], [-0.12, 0.16, '#e8e8e0'], [0.05, -0.18, '#c85a8a']]) flower.cyl(dx, 0.08, dz, 0.012, 0.16, '#4a6a20', 3).sph(dx, 0.17, dz, 0.045, col, 0.6);
   const mush = new LB().cyl(0, 0.07, 0, 0.03, 0.14, '#e8e0d0', 5).hemi(0, 0.13, 0, 0.09, '#b8302a', 0.7).cyl(0.12, 0.05, 0.05, 0.02, 0.1, '#e8e0d0', 5).hemi(0.12, 0.09, 0.05, 0.06, '#b8302a', 0.7);
-  SC(bone, 150, anyFree(), 0.95, 1.35); SC(bone, 70, nearGrave, 0.95, 1.3); SC(boneX, 110, anyFree(), 1.0, 1.35); SC(skull, 40, anyFree(), 1.0, 1.3); SC(skull, 25, nearGrave, 0.95, 1.25);
+  if (A.bone) { const fl = (n, len) => { const z = size(n); const g = fit(n, z.y * len / Math.max(z.x, z.z)); return { geo: () => g }; };
+    const b1 = fl('bone', 0.75), b2 = fl('bone2', 0.8), sk = fl('skull', 0.34), rib = fl('ribcage', 0.9);
+    SC(b1, 150, anyFree(), 0.8, 1.2); SC(b2, 90, anyFree(), 0.8, 1.2); SC(b1, 60, nearGrave, 0.8, 1.15); SC(sk, 45, anyFree(), 0.9, 1.2); SC(sk, 25, nearGrave, 0.9, 1.2); SC(rib, 18, nearGrave, 0.9, 1.2); SC(rib, 14, anyFree(), 0.9, 1.2); }
+  else { SC(bone, 150, anyFree(), 0.95, 1.35); SC(bone, 70, nearGrave, 0.95, 1.3); SC(boneX, 110, anyFree(), 1.0, 1.35); SC(skull, 40, anyFree(), 1.0, 1.3); SC(skull, 25, nearGrave, 0.95, 1.25); }
   SC(tuft, 1100, anyFree(), 1.0, 1.9); SC(flower, 260, anyFree(), 1.1, 1.6); SC(mush, 70, anyFree(), 1.2, 1.8); flushSC();
   // foam rings round river rocks
   { const fg = new THREE.RingGeometry(0.85, 1.0, 14).rotateX(-Math.PI / 2); const im = new THREE.InstancedMesh(fg, new THREE.MeshBasicMaterial({ color: '#c8d4e0', transparent: true, opacity: 0.35, depthWrite: false }), Math.max(1, foam.length)); const m = new THREE.Matrix4();

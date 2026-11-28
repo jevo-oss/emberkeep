@@ -37,7 +37,7 @@ export class Builder {
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
     if (this.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
-    g.computeBoundingSphere(); return g;
+    g.computeVertexNormals(); g.computeBoundingSphere(); return g;
   }
   mesh(mat = MAT) { return new THREE.Mesh(this.geo(), mat); }
 }
@@ -90,6 +90,7 @@ export function shieldMesh(col = '#34508a', trim = '#b8963a') {
   return new Builder().cyl(0, 0, 0.05, 0.24, 0.04, col, 10, 0, Math.PI / 2).cyl(0, 0, 0.075, 0.07, 0.03, trim, 8, 0, Math.PI / 2).mesh();
 }
 export function animHumanoid(root, dt, moving, speed = 1) {
+  if (root.userData.human) { const u = root.userData; u.lock = u.swing ? LOCKR : null; return hooks.animRig(root, dt, moving ? speed : 0, 10); }
   if (root.userData.ai) return animAI(root, dt, moving, speed);
   const u = root.userData; u.t += dt * (moving ? 10 * speed : 2);
   const s = moving ? Math.sin(u.t) : 0;
@@ -138,14 +139,12 @@ export function enemyPrefab(kind) {
   return { body: b.geo(), legs, legY, h };
 }
 export function wardenModel() {
-  if (A.warden) return charModel('warden');
   const r = humanoid({ shirt: '#3a3f48', plate: '#56606e', pants: '#2a2d33', helm: '#4a5262', crest: '#a02a24', cape: '#5a1616', sleeve: '#4a5262', glove: '#2a2d33', skin: '#8a9098' });
   const fl = new Builder().cyl(0, 0.3, 0, 0.035, 0.7, '#3a2a1a', 6).sph(0, 0.78, 0, 0.17, '#3a3d44'); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; fl.cone(Math.cos(a) * 0.16, 0.78, Math.sin(a) * 0.16, 0.04, 0.14, '#8a8f98', 5, -a, 0, Math.PI / 2); }
   r.userData.hand.add(fl.mesh()); r.userData.offhand.add(shieldMesh('#5a1a1a', '#8a8f98'));
   r.scale.setScalar(2.1); return r;
 }
 export function drakeModel() {
-  if (A.drake) return charModel('drake');
   const root = new THREE.Group(); const body = new THREE.Group(); root.add(body);
   const b = new Builder();
   b.sph(0, 1.4, 0, 1.0, '#6e2a1a', 0.75, 1.3).sph(0, 1.25, 0.25, 0.8, '#b8703a', 0.55, 1.0).cyl(0, 1.8, 1.25, 0.32, 0.9, '#6e2a1a', 8, 0, 1.0).sph(0, 2.05, 1.75, 0.34, '#7a3220', 0.85, 1.4).sph(0, 1.92, 2.1, 0.2, '#5a1a10', 0.6, 1.2)
@@ -176,3 +175,5 @@ export function animAI(root, dt, moving, speed = 1) {
   else { i.position.y = 0; i.rotation.z = 0; i.rotation.x = 0; i.scale.set(1, 1 + Math.sin(u.t) * 0.012, 1); }
   i.rotation.y = u.swing ? -(u.armR.rotation.x + 1.2) * 0.35 : 0;
 }
+export const hooks = {};
+const LOCKR = { armR: 1 };

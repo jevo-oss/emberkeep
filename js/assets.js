@@ -6,8 +6,7 @@ export const A = {};
 const V = 4;
 // per-model yaw fix so every model faces +Z
 const ROT = { rat: Math.PI / 2, hound: Math.PI / 2, drake: 0 };
-export const NAMES = ['sellsword', 'huntress', 'adept', 'oath', 'storm', 'rat', 'bat', 'imp', 'goblin', 'hound', 'walker', 'skeleton', 'toad', 'wraith', 'knight', 'warden', 'drake',
-  'oak', 'yew', 'casket', 'wall', 'tower', 'fountain', 'cottage', 'rock', 'lamp', 'stall', 'barrel', 'chapel', 'grave'];
+export const NAMES = []; // v4: all AI meshes retired in favour of crisp hand-built low-poly
 function toFloat(geo) {
   const g = new THREE.BufferGeometry();
   for (const k of ['position', 'normal', 'color']) { const a = geo.attributes[k]; if (!a) continue; const n = a.count, s = a.itemSize, f = new Float32Array(n * s);

@@ -51,6 +51,7 @@ export const ENEMIES = {
   rat: { name: 'Cellar Rat', hp: 8, spd: 2.5, dmg: 2, xp: 1, r: 0.35 },
   bat: { name: 'Duskwing', hp: 6, spd: 3.4, dmg: 2, xp: 1, r: 0.35, fly: 1 },
   imp: { name: 'Ember Imp', hp: 15, spd: 2.7, dmg: 5, xp: 2, r: 0.4 },
+  spider: { name: 'Barrow Spider', hp: 20, spd: 3.1, dmg: 6, xp: 2, r: 0.5 },
   goblin: { name: 'Mudling', hp: 26, spd: 2.35, dmg: 7, xp: 3, r: 0.42 },
   hound: { name: 'Ashen Hound', hp: 30, spd: 4.0, dmg: 8, xp: 3, r: 0.45 },
   walker: { name: 'Gravewalker', hp: 64, spd: 1.7, dmg: 8, xp: 5, r: 0.45 },
@@ -65,8 +66,8 @@ export const BOSSES = {
 };
 // per-minute waves: [types], spawns per second
 export const WAVES = [
-  [['rat'], 1.4], [['rat', 'bat'], 2.2], [['rat', 'imp', 'bat'], 2.5], [['imp', 'goblin'], 2.9], [['goblin', 'hound', 'imp'], 3.3],
-  [['walker', 'goblin', 'bat'], 4.0], [['walker', 'skeleton', 'hound'], 4.4], [['skeleton', 'walker', 'imp'], 4.6], [['skeleton', 'toad', 'wraith'], 5.0],
+  [['rat'], 1.4], [['rat', 'bat'], 2.2], [['rat', 'spider', 'bat'], 2.5], [['imp', 'goblin', 'spider'], 2.9], [['goblin', 'hound', 'spider'], 3.3],
+  [['walker', 'spider', 'bat'], 4.0], [['walker', 'skeleton', 'hound'], 4.4], [['skeleton', 'walker', 'imp'], 4.6], [['skeleton', 'toad', 'wraith'], 5.0],
   [['knight', 'skeleton', 'wraith'], 5.4], [['knight', 'toad', 'hound'], 6.0], [['knight', 'wraith', 'walker', 'goblin'], 6.6], [['knight', 'wraith', 'toad'], 7.2],
   [['knight', 'wraith', 'skeleton', 'hound'], 8.0], [['knight', 'wraith', 'toad', 'walker'], 8.5], [['knight', 'wraith', 'toad', 'walker'], 9]];
 export const EVENTS = [{ at: 180, kind: 'stampede', type: 'rat', n: 40 }, { at: 300, kind: 'ring', type: 'bat', n: 36 }, { at: 600, kind: 'ring', type: 'walker', n: 40 }, { at: 780, kind: 'ring', type: 'wraith', n: 30 }];

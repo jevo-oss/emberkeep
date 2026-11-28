@@ -1,6 +1,7 @@
 import * as THREE from './three.module.min.js';
 import { Builder, MAT, prism, rnd } from './models.js';
 import { A, fit, size } from './assets.js';
+import { grassDetail, stoneDetail, stoneBricks, woodPlanks } from './textures.js';
 export const W = 112;
 export const SPAWN = { x: 56, z: 64 };
 const riverX = z => 10.5 + 2 * Math.sin(z / 9) + 1 * Math.sin(z / 21);
@@ -23,58 +24,74 @@ export function buildWorld(scene) {
   const circ = (cx, cz, r) => { for (let z = Math.floor(cz - r); z <= cz + r; z++) for (let x = Math.floor(cx - r); x <= cx + r; x++) if ((x + 0.5 - cx) ** 2 + (z + 0.5 - cz) ** 2 < r * r) B(x, z); };
   const free = (x, z) => x > 0 && z > 0 && x < W && z < W && !blocked[(z | 0) * W + (x | 0)];
   const mm = []; // minimap shapes
-  // ---------- ground texture ----------
+  // ---------- ground: painted macro colour map x HD tiling detail maps (shader) ----------
+  const RW = 3.6;
   const N = 2048, S = N / W, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d');
   const GN = 512, gc = document.createElement('canvas'); gc.width = gc.height = GN; const gx = gc.getContext('2d'); const img = gx.createImageData(GN, GN), d = img.data, GS = GN / W;
-  for (let y = 0; y < GN; y++) for (let x = 0; x < GN; x++) { const wx = x / GS, wz = y / GS; const n = fbm(wx / 9, wz / 9), m = vnoise(wx / 1.6, wz / 1.6);
-    const k = 0.62 + n * 0.62 + (m - 0.5) * 0.1; const i = (y * GN + x) * 4; d[i] = 64 * k + 8; d[i + 1] = 86 * k + 8; d[i + 2] = 20 * k + 4; d[i + 3] = 255; }
+  for (let y = 0; y < GN; y++) for (let x = 0; x < GN; x++) { const wx = x / GS, wz = y / GS; const n = fbm(wx / 7, wz / 7), m = vnoise(wx / 1.7, wz / 1.7), dk = fbm(wx / 15 + 3.1, wz / 15 + 7.7);
+    let k = 0.62 + n * 0.55 + (m - 0.5) * 0.12; k *= 0.62 + Math.min(1, Math.max(0, (dk - 0.3) * 2.2)) * 0.5; const yl = Math.max(0, n - 0.55) * 0.6;
+    const i = (y * GN + x) * 4; d[i] = (66 + yl * 60) * k + 4; d[i + 1] = 80 * k + 6; d[i + 2] = 14 * k + 2; d[i + 3] = 255; }
   gx.putImageData(img, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(gc, 0, 0, N, N);
-  for (let i = 0; i < 2400; i++) { const x = rnd() * N, y = rnd() * N; if (rnd() < 0.22) { g.fillStyle = 'rgba(235,235,220,0.9)'; g.beginPath(); g.arc(x, y, 1.6, 0, 7); g.fill(); g.fillStyle = '#e8c840'; g.fillRect(x - 0.5, y - 0.5, 1, 1); } else { g.fillStyle = 'rgba(40,60,10,0.45)'; g.fillRect(x, y, 1.5, 4); } }
   const P = v => v * S;
   const fillPoly = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach(([x, z], i) => i ? g.lineTo(P(x), P(z)) : g.moveTo(P(x), P(z))); g.closePath(); g.fill(); };
-  const road = (pts, w, col) => { g.strokeStyle = col; g.lineWidth = P(w); g.lineCap = g.lineJoin = 'round'; g.beginPath(); pts.forEach(([x, z], i) => i ? g.lineTo(P(x), P(z)) : g.moveTo(P(x), P(z))); g.stroke(); };
+  const stroke = (pts, w, col) => { g.strokeStyle = col; g.lineWidth = P(w); g.lineCap = g.lineJoin = 'round'; g.beginPath(); pts.forEach(([x, z], i) => i ? g.lineTo(P(x), P(z)) : g.moveTo(P(x), P(z))); g.stroke(); };
+  const PATH = '#45403f', PATHA = a => `rgba(69,64,63,${a})`;
+  const road = (pts, w) => { stroke(pts, w + 3.4, 'rgba(18,24,6,0.22)'); stroke(pts, w + 2.2, PATHA(0.16)); stroke(pts, w + 1.4, PATHA(0.3)); stroke(pts, w + 0.7, PATHA(0.55)); stroke(pts, w, PATH); };
   const disc = (x, z, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(P(x), P(z), P(r), 0, 7); g.fill(); };
-  const PATH = '#48474a';
+  const sdisc = (x, z, r) => { disc(x, z, r + 1.6, 'rgba(18,24,6,0.2)'); disc(x, z, r + 1.0, PATHA(0.25)); disc(x, z, r + 0.5, PATHA(0.5)); disc(x, z, r, PATH); };
+  const shade = (x, z, r, a = 0.45) => { const gr = g.createRadialGradient(P(x), P(z), 0, P(x), P(z), P(r)); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(0.55, `rgba(0,0,0,${a * 0.6})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(P(x - r), P(z - r), P(2 * r), P(2 * r)); };
   const roads = [[[56, 10], [56, 110]], [[46, 64], [70, 64], [86, 62], [104, 66]], [[56, 40], [38, 32], [22, 30], [2, 30]], [[56, 90], [72, 96], [84, 98]], [[56, 84], [44, 96], [34, 104]], [[60, 30], [78, 28], [86, 32]], [[66, 64], [74, 57]], [[66, 64], [74, 71]]];
-  for (const r of roads) road(r, 4.6, PATH);
-  disc(56, 40, 7.5, PATH); disc(56, 64, 5.5, PATH);
-  // inner towers floors
+  for (const r of roads) road(r, 4.2);
+  sdisc(56, 40, 7.5); sdisc(56, 64, 5.5);
+  // inner towers floors (dark flagstones)
   const towers = [[76, 50], [76, 78]];
-  for (const [x, z] of towers) { fillPoly([...Array(8)].map((_, i) => [x + Math.cos((i + 0.5) * Math.PI / 4) * 6.9, z + Math.sin((i + 0.5) * Math.PI / 4) * 6.9]), '#3a3835'); }
+  for (const [x, z] of towers) { fillPoly([...Array(8)].map((_, i) => [x + Math.cos((i + 0.5) * Math.PI / 4) * 6.9, z + Math.sin((i + 0.5) * Math.PI / 4) * 6.9]), '#3e3c3a'); }
   // castle courtyard
   fillPoly([[20, 40], [46, 40], [46, 88], [20, 88]], '#4c4a46');
-  for (let z = 52; z < 86; z += 2) for (let x = 24; x < 36; x += 2) { g.fillStyle = ((x + z) / 2) % 2 ? '#1e1e1e' : '#8c8a86'; g.fillRect(P(x), P(z), P(2), P(2)); }
+  for (let z = 52; z < 86; z += 2) for (let x = 24; x < 36; x += 2) { g.fillStyle = ((x + z) / 2) % 2 ? '#262624' : '#8c8a86'; g.fillRect(P(x), P(z), P(2), P(2)); }
   fillPoly([[37.5, 48], [41.5, 48], [41.5, 82], [37.5, 82]], '#c8a030'); fillPoly([[38, 48.5], [41, 48.5], [41, 81.5], [38, 81.5]], '#1e3a8c');
   for (let z = 52; z < 80; z += 5) { g.fillStyle = '#d8dce8'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 0.35 : 0.9; g.lineTo(P(39.5 + Math.cos(a) * r), P(z + Math.sin(a) * r)); } g.fill(); }
-  // stairs to castle gate
   for (let x = 46; x < 51.5; x += 0.55) { g.fillStyle = (Math.round(x / 0.55) % 2) ? '#5a5854' : '#3a3836'; g.fillRect(P(x), P(60), P(0.55), P(8)); }
-  // chapel yard, farm fields, river
+  // chapel yard, graveyard dirt, farm fields
   fillPoly([[84, 18], [100, 18], [100, 30], [84, 30]], '#4c4a46');
-  fillPoly([[86, 34], [104, 34], [104, 46], [86, 46]], 'rgba(30,45,12,0.45)');
-  fillPoly([[78, 90], [94, 90], [94, 106], [78, 106]], '#4a3a24'); for (let x = 78.4; x < 94; x += 1) { g.fillStyle = '#6a8a2a'; g.fillRect(P(x), P(90.5), P(0.35), P(15)); }
-  g.fillStyle = '#5e4a2c'; g.beginPath(); for (let z = -1; z <= W + 1; z++) g.lineTo(P(riverX(z) + 2.8), P(z)); for (let z = W + 1; z >= -1; z--) g.lineTo(P(riverX(z) - 2.8), P(z)); g.fill();
-  g.fillStyle = '#2a4a62'; g.beginPath(); for (let z = -1; z <= W + 1; z++) g.lineTo(P(riverX(z) + 2), P(z)); for (let z = W + 1; z >= -1; z--) g.lineTo(P(riverX(z) - 2), P(z)); g.fill();
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(W, W), new THREE.MeshLambertMaterial({ map: tex })); ground.rotation.x = -Math.PI / 2; ground.position.set(W / 2, 0, W / 2); scene.add(ground);
-  const outer = new THREE.Mesh(new THREE.PlaneGeometry(W * 5, W * 5), new THREE.MeshBasicMaterial({ color: '#0e1606' })); outer.rotation.x = -Math.PI / 2; outer.position.set(W / 2, -0.05, W / 2); scene.add(outer);
-  for (let z = 0; z < W; z++) { const cx = riverX(z + 0.5); for (let x = Math.floor(cx - 2); x <= cx + 2; x++) B(x, z); }
-  const wg = new THREE.BufferGeometry(), wp = []; for (let z = -2; z < W + 2; z++) { const a = riverX(z), b = riverX(z + 1); wp.push(a - 2.1, 0.06, z, a + 2.1, 0.06, z, b - 2.1, 0.06, z + 1, a + 2.1, 0.06, z, b + 2.1, 0.06, z + 1, b - 2.1, 0.06, z + 1); }
-  wg.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3)); wg.computeVertexNormals();
-  const wcv = document.createElement('canvas'); wcv.width = wcv.height = 128; const wc = wcv.getContext('2d'); wc.fillStyle = '#2f5f80'; wc.fillRect(0, 0, 128, 128); for (let i = 0; i < 60; i++) { wc.strokeStyle = `rgba(170,210,235,${0.08 + rnd() * 0.18})`; wc.lineWidth = 1.2; wc.beginPath(); const x = rnd() * 128, y = rnd() * 128; wc.moveTo(x, y); wc.quadraticCurveTo(x + 6, y - 2, x + 12, y); wc.stroke(); }
-  const wt = new THREE.CanvasTexture(wcv); wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.colorSpace = THREE.SRGBColorSpace;
-  const uv = []; for (let i = 0; i < wp.length; i += 3) uv.push(wp[i] / 4, wp[i + 2] / 4); wg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  scene.add(new THREE.Mesh(wg, new THREE.MeshLambertMaterial({ map: wt })));
+  fillPoly([[86, 34], [104, 34], [104, 46], [86, 46]], 'rgba(40,34,20,0.5)');
+  fillPoly([[78, 90], [94, 90], [94, 106], [78, 106]], '#4a3a24'); for (let x = 78.4; x < 94; x += 1) { g.fillStyle = 'rgba(30,22,10,0.5)'; g.fillRect(P(x + 0.5), P(90.5), P(0.3), P(15)); g.fillStyle = '#6a8a2a'; g.fillRect(P(x), P(90.5), P(0.35), P(15)); }
+  // river banks: muddy edge, darker grass
+  const band = (w, col) => { g.fillStyle = col; g.beginPath(); for (let z = -1; z <= W + 1; z++) g.lineTo(P(riverX(z) + w), P(z)); for (let z = W + 1; z >= -1; z--) g.lineTo(P(riverX(z) - w), P(z)); g.fill(); };
+  band(RW + 2.6, 'rgba(14,20,4,0.25)'); band(RW + 1.4, 'rgba(70,64,50,0.55)'); band(RW + 0.7, '#4a463a');
+  for (let z = 0; z < W; z++) { const cx = riverX(z + 0.5); for (let x = Math.floor(cx - RW - 0.2); x <= cx + RW + 0.2; x++) B(x, z); }
+  // water: animated shader strip with bank falloff
+  const wg = new THREE.BufferGeometry(), wp = [], we = [];
+  for (let z = -2; z < W + 2; z += 0.5) { const a = riverX(z), b = riverX(z + 0.5), xs = [-RW - 0.3, 0, RW + 0.3], es = [1, 0, 1];
+    for (let k = 0; k < 2; k++) { const x0 = xs[k], x1 = xs[k + 1], e0 = es[k], e1 = es[k + 1];
+      wp.push(a + x0, 0.05, z, b + x0, 0.05, z + 0.5, a + x1, 0.05, z, a + x1, 0.05, z, b + x0, 0.05, z + 0.5, b + x1, 0.05, z + 0.5); we.push(e0, e0, e1, e1, e0, e1); } }
+  wg.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3)); wg.setAttribute('edge', new THREE.Float32BufferAttribute(we, 1));
+  const wt = { value: 0 };
+  const wmat = new THREE.ShaderMaterial({ uniforms: { t: wt }, vertexShader: 'attribute float edge; varying float vE; varying vec2 vP; void main(){ vE = edge; vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `uniform float t; varying float vE; varying vec2 vP;
+      float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+      float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
+      void main(){ vec2 p = vP; float flow = t*0.55;
+        float a = n(p*vec2(0.9,0.45)+vec2(0.0,-flow)) * 0.6 + n(p*vec2(2.1,1.1)+vec2(1.7,-flow*1.6))*0.4;
+        float r = sin(p.y*2.2 - t*1.6 + a*6.0) * 0.5 + 0.5; float rip = smoothstep(0.9, 0.985, r) * (0.4 + a*0.6);
+        float r2 = sin(p.y*4.7 + p.x*1.3 - t*2.3 + a*4.0)*0.5+0.5; rip += smoothstep(0.94, 0.995, r2)*0.25;
+        vec3 deep = vec3(0.165,0.205,0.26), shal = vec3(0.235,0.28,0.34); vec3 c = mix(deep, shal, smoothstep(0.35, 1.0, vE) * 0.8 + a*0.18);
+        c += vec3(0.7,0.76,0.84) * rip * 0.16 * (1.0 - vE*0.5) + (a - 0.5) * 0.05; c = mix(c, vec3(0.22,0.21,0.18), smoothstep(0.9, 1.0, vE));
+        gl_FragColor = vec4(c, 1.0);
+      }` });
+  const water = new THREE.Mesh(wg, wmat); water.frustumCulled = false; scene.add(water);
   // ---------- props ----------
   const st = new Builder(), wb = new Builder(true);
   const PL = {}; const putB = (n, x, z, w, h, d, ry = 0, tint = 1, y = 0) => { (PL[n] || (PL[n] = [])).push([x, z, w, h, d, ry, tint, y]); };
   const putH = (n, x, z, h, ry = 0, tint = 1) => { const sz = size(n), k = h / sz.y; putB(n, x, z, sz.x * k, h, sz.z * k, ry, tint); };
-  const BRICK = '#ffffff', STONE = '#8a8884', WOOD = '#5e4026', WOOD2 = '#8a6236', SLATE = '#3a4258', GOLD = '#c8a030', BLUE = '#24448e';
+  const foam = []; const BRICK = '#ffffff', STONE = '#8a8884', WOOD = '#5e4026', WOOD2 = '#8a6236', SLATE = '#3a4258', GOLD = '#c8a030', BLUE = '#24448e';
   const WH = 3.0, WT = 0.6;
   const wallSeg = (x0, z0, x1, z1, h = WH, t = WT, cren = true) => { const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz), a = Math.atan2(dx, dz);
     if (A.wall) { const n = Math.max(1, Math.round(L / 2.6)), sl = L / n, th = Math.atan2(-dz, dx); for (let i = 0; i < n; i++) { const f = (i + 0.5) / n; putB('wall', x0 + dx * f, z0 + dz * f, sl + 0.12, h + 0.5, t * 1.3, th); } }
     else wb.tbox((x0 + x1) / 2, h / 2, (z0 + z1) / 2, t, h, L + t * 0.5, BRICK, a, 1.3);
     if (cren && !A.wall) for (let i = 0.35; i < L; i += 0.9) { const px = x0 + dx * i / L, pz = z0 + dz * i / L; wb.tbox(px, h + 0.22, pz, t, 0.44, 0.45, BRICK, a, 1.3); }
-    for (let i = 0; i <= L; i += 0.5) { const px = x0 + dx * i / L, pz = z0 + dz * i / L; circ(px, pz, t / 2 + 0.25); } };
+    for (let i = 0; i <= L; i += 0.5) { const px = x0 + dx * i / L, pz = z0 + dz * i / L; circ(px, pz, t / 2 + 0.25); }
+    for (let i = 0; i <= L; i += 1.2) { const px = x0 + dx * i / L, pz = z0 + dz * i / L; shade(px + 0.5, pz + 0.7, 1.7, 0.32); } };
   const banner = (x, z, ry, h = 2.6) => { st.box(x, h - 0.65, z, 0.7, 1.3, 0.04, BLUE, ry).box(x, h - 0.6, z, 0.12, 1.1, 0.05, GOLD, ry).cyl(x, h, z, 0.03, 0.9, WOOD, 5, ry, 0, Math.PI / 2).cone(x, h - 1.42, z, 0.35, 0.22, BLUE, 3, ry + Math.PI / 6, Math.PI); };
   const octTower = (cx, cz, r, doorDir) => { for (let i = 0; i < 8; i++) { const a0 = (i - 0.5) * Math.PI / 4, a1 = (i + 0.5) * Math.PI / 4; const ca = i * Math.PI / 4;
       if (Math.abs(Math.atan2(Math.sin(ca - doorDir), Math.cos(ca - doorDir))) < 0.2) { // doorway: two short pieces
@@ -130,31 +147,44 @@ export function buildWorld(scene) {
   const mill = new Builder(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; mill.box(Math.sin(a) * 2.2, Math.cos(a) * 2.2, 0, 0.6, 4.2, 0.04, '#ddd2b8', 0, 0, -a).box(Math.sin(a) * 2.2, Math.cos(a) * 2.2, 0.03, 0.1, 4.4, 0.1, WOOD, 0, 0, -a); }
   const sails = mill.mesh(); sails.position.set(101, 5.6, 100.2); scene.add(sails);
   // bridge
-  const bz = 30, bx0 = riverX(bz) - 3.4, bx1 = riverX(bz) + 3.4; for (let x = bx0; x < bx1; x += 0.5) st.box(x, 0.22, bz, 0.46, 0.1, 4.2, WOOD2);
-  for (const s of [-1, 1]) { st.box((bx0 + bx1) / 2, 0.85, bz + s * 2.1, bx1 - bx0, 0.1, 0.1, WOOD); for (let x = bx0; x <= bx1; x += 1.7) st.box(x, 0.5, bz + s * 2.1, 0.14, 0.9, 0.14, WOOD); }
-  for (let z = bz - 2; z <= bz + 2; z++) for (let x = Math.floor(bx0); x <= bx1; x++) blocked[z * W + x] = 0;
+  const bz = 30, bx0 = riverX(bz) - RW - 1.6, bx1 = riverX(bz) + RW + 1.6, bL = bx1 - bx0, bc = (bx0 + bx1) / 2;
+  wb.tbox(bc, 0.09, bz, bL, 0.18, 4.6, '#b8b4ac', 0, 1.6);
+  for (const s2 of [-1, 1]) { wb.tbox(bc, 0.5, bz + s2 * 2.45, bL, 0.9, 0.45, BRICK, 0, 1.3); wb.tbox(bc, 1.0, bz + s2 * 2.45, bL + 0.1, 0.12, 0.6, '#c8c4bc', 0, 1.3);
+    for (const x of [bx0, bx1]) wb.tbox(x, 0.6, bz + s2 * 2.45, 0.7, 1.2, 0.7, BRICK, 0, 1.3);
+    for (const x of [riverX(bz) - 1.3, riverX(bz) + 1.3]) { st.box(x, -0.1, bz + s2 * 2.75, 0.9, 0.4, 0.3, '#5a5650'); } shade(bc + 0.4, bz + s2 * 2.9, 2.2, 0.35); }
+  for (let x = bx0 + 0.6; x < bx1; x += 1.0) st.box(x, 0.185, bz, 0.04, 0.012, 4.5, '#6a6660');
+  for (let z = bz - 2; z <= bz + 1; z++) for (let x = Math.floor(bx0); x <= bx1; x++) blocked[z * W + x] = 0;
+  for (const x of [bx0, bx1]) for (const s2 of [-1, 1]) { B(x, bz + s2 * 2.45); }
   // lamps & barrels
   const lamp = (x, z) => { if (A.lamp) { putH('lamp', x, z, 2.9); B(x, z); return; } st.cyl(x, 1.2, z, 0.06, 2.4, '#2a2a2a', 6).box(x, 2.5, z, 0.3, 0.36, 0.3, '#e8c870').cone(x, 2.8, z, 0.26, 0.25, '#2a2a2a', 4, Math.PI / 4); B(x, z); };
   [[50.5, 36], [61.5, 36], [50.5, 44], [61.5, 44], [52, 68], [60, 60]].forEach(([x, z]) => lamp(x, z));
   // trees
   const trees = [];
   for (let i = 0; i < 1000; i++) { const x = rnd() * W, z = rnd() * W; const e = Math.min(x, z, W - x, W - z); const forest = e < 5.5 + vnoise(x / 5, z / 5) * 3;
-    if (Math.abs(x - riverX(z)) < 3.3 && !forest) continue;
+    if (Math.abs(x - riverX(z)) < RW + 1.6) continue;
     if (!forest) { if (rnd() > 0.18) continue; if (![[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1]].every(([a, b]) => free(x + a, z + b))) continue;
       if ((x > 18 && x < 48 && z > 38 && z < 90) || Math.hypot(x - 56, z - 40) < 9 || towers.some(([tx, tz]) => Math.hypot(x - tx, z - tz) < 8.5) || (x > 76 && x < 106 && z > 16 && z < 48) || (x > 76 && x < 96 && z > 88)) continue;
       let onRoad = false; for (const r of roads) for (let k = 0; k < r.length - 1; k++) { const [ax, az] = r[k], [bx, bz2] = r[k + 1]; const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz2 - az)) / ((bx - ax) ** 2 + (bz2 - az) ** 2))); if (Math.hypot(x - ax - t * (bx - ax), z - az - t * (bz2 - az)) < 4.6) onRoad = true; } if (onRoad) continue; }
     trees.push([x, z, 0.85 + rnd() * 0.45, rnd() * 6, rnd() < 0.3 ? 1 : 0]); circ(x, z, 0.6); }
   for (let z = 0; z < W; z++) for (let x = 0; x < W; x++) if (Math.min(x, z, W - 1 - x, W - 1 - z) < 4) blocked[z * W + x] = 1;
-  // small rocks & daisies (3D)
-  for (let i = 0; i < 50; i++) { const x = 6 + rnd() * (W - 12), z = 6 + rnd() * (W - 12); if (!free(x, z)) continue; if (A.rock) putH('rock', x, z, 0.35 + rnd() * 0.35, rnd() * 6); else st.dodo(x, 0.1, z, 0.25 + rnd() * 0.25, '#6e6c66', 0.55, rnd()); }
+  // river rocks + foam
+  for (let z = 4; z < W - 4; z += 2.2 + rnd() * 5) { if (Math.abs(z - bz) < 4) continue; const x = riverX(z) + (rnd() - 0.5) * RW * 1.4, r = 0.35 + rnd() * 0.5; st.dodo(x, 0.05, z, r, '#5e5c58', 0.6, rnd() * 6).dodo(x + r * 0.3, 0.12, z - r * 0.2, r * 0.55, '#77746e', 0.6, rnd() * 6); foam.push([x, z, r]); }
+  for (let z = 2; z < W - 2; z += 1.4) for (const sd of [-1, 1]) if (rnd() < 0.55) { const x = riverX(z) + sd * (RW + 0.2 + rnd() * 0.5); if (Math.abs(z - bz) > 3.5) st.dodo(x, 0, z, 0.22 + rnd() * 0.3, rnd() < 0.5 ? '#5a5852' : '#6e6a62', 0.55, rnd() * 6); }
+  // riverside fences (east bank) like a towpath
+  for (const [z0, z1] of [[8, bz - 3.5], [bz + 3.5, 60], [66, 104]]) { const pts = []; for (let z = z0; z <= z1; z += 2) pts.push([riverX(z) + RW + 1.5, z]); for (let i = 0; i < pts.length - 1; i++) fence(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]); }
+  // field rocks
+  for (let i = 0; i < 70; i++) { const x = 6 + rnd() * (W - 12), z = 6 + rnd() * (W - 12); if (!free(x, z)) continue; const r = 0.3 + rnd() * 0.45; st.dodo(x, 0.05, z, r, rnd() < 0.5 ? '#6e6c66' : '#7c7a72', 0.62, rnd() * 6); if (r > 0.5) B(x, z); shade(x + 0.2, z + 0.25, r * 2.2, 0.3); }
   scene.add(st.mesh());
-  const wallMat = new THREE.MeshLambertMaterial({ map: brickTexture(), vertexColors: true }); scene.add(wb.mesh(wallMat));
+  const wallMat = new THREE.MeshLambertMaterial({ map: stoneBricks(), vertexColors: true }); scene.add(wb.mesh(wallMat));
   // instanced trees: leafy oak (clustered spheres) and darker yew
-  const tA = new Builder().cyl(0, 0.75, 0, 0.16, 1.5, '#4a3420', 7, 0, 0, 0, 0.7).sph(0, 2.0, 0, 1.0, '#2f4a16', 0.8).sph(0.55, 2.25, 0.3, 0.7, '#3a581c', 0.8).sph(-0.55, 2.2, -0.25, 0.72, '#28410f', 0.8).sph(0.1, 2.6, -0.4, 0.6, '#35521a', 0.8).sph(-0.2, 2.5, 0.5, 0.55, '#2c4614', 0.8);
-  const tB = new Builder().cyl(0, 0.6, 0, 0.14, 1.2, '#3e2c1a', 7).cone(0, 1.7, 0, 1.0, 1.6, '#1e3a1a', 9).cone(0, 2.5, 0, 0.78, 1.4, '#244420', 9).cone(0, 3.2, 0, 0.5, 1.1, '#2a4e24', 9);
+  const ICO = new THREE.IcosahedronGeometry(1, 0);
+  const tA = new Builder().cyl(0, 0.8, 0, 0.17, 1.6, '#4a3420', 6, 0, 0, 0, 0.65).cyl(0.25, 1.5, 0, 0.06, 0.7, '#4a3420', 5, 0, 0, -0.8)
+    .add(ICO, '#3a5418', 0, 2.15, 0, 1.15, 0.85, 1.1).add(ICO, '#46641e', 0.55, 2.5, 0.35, 0.78, 0.62, 0.78, 0.3, 0.5).add(ICO, '#304a14', -0.6, 2.35, -0.3, 0.8, 0.62, 0.8, 0.2, 1.1).add(ICO, '#527024', 0.05, 2.85, -0.1, 0.62, 0.5, 0.62, 0.5, 0.2);
+  const tB = new Builder().cyl(0, 0.6, 0, 0.14, 1.2, '#3e2c1a', 6).cone(0, 1.8, 0, 1.05, 1.7, '#1e3a1a', 7).cone(0, 2.6, 0, 0.8, 1.5, '#26461f', 7, 0.4).cone(0, 3.35, 0, 0.52, 1.2, '#2e5226', 7, 0.8);
+  for (const t of trees) shade(t[0] + 0.5, t[1] + 0.7, 2.6 * t[2], 0.5);
   const mk = (bld, list) => { const im = new THREE.InstancedMesh(bld.geo(), MAT, Math.max(1, list.length)); const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
     list.forEach(([x, z, s, r], i) => { m.compose(new THREE.Vector3(x, 0, z), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r), new THREE.Vector3(s, s * (0.9 + rnd() * 0.2), s)); im.setMatrixAt(i, m); const k = 0.85 + rnd() * 0.3; im.setColorAt(i, c.setRGB(k, k, k)); }); scene.add(im); };
-  if (A.oak && A.yew) { for (const t of trees) putH(t[4] ? 'yew' : 'oak', t[0], t[1], (t[4] ? 3.8 : 3.3) * t[2], t[3], 0.8 + rnd() * 0.3); }
+  if (false) { for (const t of trees) putH(t[4] ? 'yew' : 'oak', t[0], t[1], (t[4] ? 3.8 : 3.3) * t[2], t[3], 0.8 + rnd() * 0.3); }
   else { mk(tA, trees.filter(t => !t[4])); mk(tB, trees.filter(t => t[4])); }
   { const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), Y = new THREE.Vector3(0, 1, 0);
     for (const n in PL) { const g = fit(n, 1); if (!g) continue; const sz = size(n), k = 1 / sz.y; const CH = {};
@@ -162,6 +192,39 @@ export function buildWorld(scene) {
       for (const key in CH) { const L = CH[key]; const im = new THREE.InstancedMesh(g, MAT, L.length);
         L.forEach(([x, z, w, h, d, ry, tint, y], i) => { m4.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(Y, ry), new THREE.Vector3(w / (sz.x * k), h, d / (sz.z * k))); im.setMatrixAt(i, m4); im.setColorAt(i, c.setRGB(tint, tint, tint)); });
         im.computeBoundingSphere(); scene.add(im); } } }
+  // ---------- scatter decoration (instanced): bones, skulls, tufts, flowers, mushrooms ----------
+  const SC = (bld, n, place, sMin = 0.8, sMax = 1.2, tilt = 0) => { const L = []; for (let i = 0; i < n * 6 && L.length < n; i++) { const p = place(); if (p) L.push(p); } if (!L.length) return;
+    const im = new THREE.InstancedMesh(bld.geo(), MAT, L.length); const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color();
+    L.forEach(([x, z], i) => { const s2 = sMin + rnd() * (sMax - sMin); m.compose(new THREE.Vector3(x, 0, z), q.setFromEuler(e.set((rnd() - 0.5) * tilt, rnd() * 6.3, (rnd() - 0.5) * tilt)), new THREE.Vector3(s2, s2, s2)); im.setMatrixAt(i, m); const k = 0.85 + rnd() * 0.3; im.setColorAt(i, c.setRGB(k, k, k)); });
+    im.computeBoundingSphere(); scene.add(im); };
+  const anyFree = (pad = 0) => () => { const x = 5 + rnd() * (W - 10), z = 5 + rnd() * (W - 10); return free(x, z) && Math.abs(x - riverX(z)) > RW + 0.8 && Math.hypot(x - SPAWN.x, z - SPAWN.z) > 7 ? [x, z] : null; };
+  const nearGrave = () => { const x = 80 + rnd() * 28, z = 30 + rnd() * 22; return free(x, z) ? [x, z] : null; };
+  const ICO0 = new THREE.IcosahedronGeometry(1, 0);
+  class LB extends Builder { sph(x, y, z, r, col, sy = 1, sz = 1) { return this.add(ICO0, col, x, y, z, r, r * sy, r * sz); } hemi(x, y, z, r, col, sy = 1) { return this.add(ICO0, col, x, y, z, r, r * sy * 0.8, r); } }
+  const BONE = '#e8e4d6';
+  const bone = new LB().cyl(0, 0.07, 0, 0.06, 0.6, BONE, 5, 0, Math.PI / 2).sph(0.07, 0.07, -0.32, 0.09, BONE).sph(-0.07, 0.07, -0.32, 0.09, BONE).sph(0.07, 0.07, 0.32, 0.09, BONE).sph(-0.07, 0.07, 0.32, 0.09, BONE);
+  const boneX = new LB(); for (const a of [0.75, -0.75]) { const dx = -Math.sin(a), dz = Math.cos(a); boneX.cyl(0, 0.08 + (a > 0 ? 0.04 : 0), 0, 0.055, 0.56, BONE, 5, 0, Math.PI / 2, a); for (const sg of [-1, 1]) for (const o of [-1, 1]) boneX.sph(dx * 0.3 * sg + dz * 0.06 * o, 0.09, dz * 0.3 * sg - dx * 0.06 * o, 0.085, BONE); }
+  const skull = new LB().sph(0, 0.14, 0, 0.15, BONE, 0.9, 1.1).box(0, 0.06, 0.12, 0.16, 0.08, 0.1, BONE).box(-0.05, 0.15, 0.14, 0.05, 0.05, 0.03, '#2a2622').box(0.05, 0.15, 0.14, 0.05, 0.05, 0.03, '#2a2622');
+  const tuft = new LB(); for (let i = 0; i < 5; i++) { const a = i * 1.3; tuft.cone(Math.cos(a) * 0.1, 0.16, Math.sin(a) * 0.1, 0.05, 0.34 + (i % 2) * 0.12, i % 2 ? '#5a7628' : '#4a6620', 3, a, Math.cos(a) * 0.35, Math.sin(a) * 0.35); }
+  const flower = new LB(); for (const [dx, dz, col] of [[0, 0, '#e8e8e0'], [0.18, 0.1, '#e8c840'], [-0.12, 0.16, '#e8e8e0'], [0.05, -0.18, '#c85a8a']]) flower.cyl(dx, 0.08, dz, 0.012, 0.16, '#4a6a20', 3).sph(dx, 0.17, dz, 0.045, col, 0.6);
+  const mush = new LB().cyl(0, 0.07, 0, 0.03, 0.14, '#e8e0d0', 5).hemi(0, 0.13, 0, 0.09, '#b8302a', 0.7).cyl(0.12, 0.05, 0.05, 0.02, 0.1, '#e8e0d0', 5).hemi(0.12, 0.09, 0.05, 0.06, '#b8302a', 0.7);
+  SC(bone, 150, anyFree(), 1.3, 1.9); SC(bone, 70, nearGrave, 1.3, 1.8); SC(boneX, 110, anyFree(), 1.4, 1.9); SC(skull, 40, anyFree(), 1.4, 1.8); SC(skull, 25, nearGrave, 1.3, 1.7);
+  SC(tuft, 1100, anyFree(), 1.0, 1.9); SC(flower, 260, anyFree(), 1.1, 1.6); SC(mush, 70, anyFree(), 1.2, 1.8);
+  // foam rings round river rocks
+  { const fg = new THREE.RingGeometry(0.85, 1.0, 14).rotateX(-Math.PI / 2); const im = new THREE.InstancedMesh(fg, new THREE.MeshBasicMaterial({ color: '#c8d4e0', transparent: true, opacity: 0.35, depthWrite: false }), Math.max(1, foam.length)); const m = new THREE.Matrix4();
+    foam.forEach(([x, z, r], i) => { m.makeScale(r * 1.5, 1, r * 1.5).setPosition(x, 0.07, z); im.setMatrixAt(i, m); }); scene.add(im); }
+  // ---------- ground mesh (macro map x detail maps) ----------
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const tG = grassDetail(), tS = stoneDetail();
+  const gmat = new THREE.MeshLambertMaterial({ map: tex });
+  gmat.onBeforeCompile = sh => { sh.uniforms.tG = { value: tG }; sh.uniforms.tS = { value: tS };
+    sh.fragmentShader = 'uniform sampler2D tG; uniform sampler2D tS;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
+      vec4 mc = texture2D(map, vMapUv); vec2 du = vMapUv * ${(W / 3.5).toFixed(1)};
+      vec3 gd = (texture2D(tG, du).rgb + texture2D(tG, du * 0.37 + 0.31).rgb) * 0.5; vec3 sd = (texture2D(tS, du * 1.25).rgb + texture2D(tS, du * 0.41 + 0.6).rgb) * 0.5;
+      float gw = clamp((mc.g - max(mc.r, mc.b)) * 30.0 - 0.1, 0.0, 1.0);
+      diffuseColor.rgb *= mc.rgb * mix(sd, gd, gw) * 2.0;`); };
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(W, W), gmat); ground.rotation.x = -Math.PI / 2; ground.position.set(W / 2, 0, W / 2); scene.add(ground);
+  const outer = new THREE.Mesh(new THREE.PlaneGeometry(W * 5, W * 5), new THREE.MeshBasicMaterial({ color: '#0e1606' })); outer.rotation.x = -Math.PI / 2; outer.position.set(W / 2, -0.05, W / 2); scene.add(outer);
   // ---------- minimap (OSRS-style flat colours) ----------
   const M = 448, k = M / W, mc0 = document.createElement('canvas'); mc0.width = mc0.height = M; const mc = mc0.getContext('2d'); mc.drawImage(cv, 0, 0, M, M);
   mc.fillStyle = 'rgba(20,50,10,0.85)'; for (const t of trees) { mc.beginPath(); mc.arc(t[0] * k, t[1] * k, 2.2, 0, 7); mc.fill(); }
@@ -171,5 +234,5 @@ export function buildWorld(scene) {
     else if (o.t === 'oct') { mc.beginPath(); for (let i = 0; i <= 8; i++) { const a = (i + 0.5) * Math.PI / 4; mc.lineTo((o.x + Math.cos(a) * o.r) * k, (o.z + Math.sin(a) * o.r) * k); } mc.stroke(); }
     else { mc.beginPath(); mc.arc(o.x * k, o.z * k, (o.r || 3) * k, 0, 7); mc.fillStyle = o.t === 'fount' ? '#4a8ac8' : '#8a8884'; mc.fill(); mc.stroke(); } }
   for (let z = 0; z < W; z++) for (let x = 0; x < W; x++) if (Math.min(x, z, W - 1 - x, W - 1 - z) < 4) { mc.fillStyle = 'rgba(8,18,4,0.9)'; mc.fillRect(x * k, z * k, k, k); }
-  return { blocked, free, wt, sails, minimap: mc0 };
+  return { blocked, free, sails, minimap: mc0, tick: dt => { wt.value += dt; sails.rotation.z += dt * 0.5; } };
 }

@@ -6,13 +6,15 @@ import { GLTFLoader } from './lib/GLTFLoader.js';
 import { MeshoptDecoder } from './lib/meshopt_decoder.module.js';
 import { clone as skClone } from './lib/SkeletonUtils.js';
 export const A = {}; export const KIT = { E: {}, chars: {}, clips: {} };
-const V = 7;
+const V = 8;
 // enemy look/anim table: h = baked model height, dur = walk-cycle seconds, ref = move speed the cycle matches, fly = hover height
 export const ETYPE = {
   rat: { h: 0.5, dur: 1.333, ref: 2.0 }, bat: { h: 0.55, fly: 0.95, dur: 0.8 }, imp: { h: 1.35, dur: 1, ref: 2.2 },
   spider: { h: 0.62, dur: 0.833, ref: 2.4 }, bonespider: { h: 0.5, dur: 0.833, ref: 2.2 }, goblin: { h: 1.45, dur: 1, ref: 2.0 },
   hound: { h: 1.05, dur: 0.542, ref: 4.0 }, walker: { h: 2.0, dur: 1.333, ref: 1.4 }, skeleton: { h: 2.0, dur: 1.6, ref: 1.7 },
   toad: { h: 0.62, sc: 0.68, dur: 0.875, ref: 1.6 }, wraith: { h: 1.9, fly: 0.3, dur: 0.9 }, knight: { h: 2.3, dur: 1.067, ref: 1.5 },
+  slime: { h: 0.8, dur: 0.542, ref: 1.6 }, gob: { h: 1.2, dur: 2, ref: 2.0 }, brute: { h: 2.4, dur: 0.417, ref: 2.6 }, skull: { h: 1.2, fly: 0.7, dur: 0.833 },
+  demon: { h: 2.0, dur: 1, ref: 2.0 }, wyvern: { h: 1.3, fly: 1.0, dur: 1.667 }, skelmage: { h: 2.0, dur: 1.067, ref: 1.5 }, husky: { h: 1.0, dur: 0.542, ref: 4.0 },
 };
 export const PLAYER_FILES = { sellsword: 'p_sellsword', huntress: 'p_huntress', adept: 'p_adept', oath: 'p_oath', storm: 'p_storm' };
 const cv = (a, s) => { const n = a.count, f = new Float32Array(n * s); for (let i = 0; i < n; i++) { f[i * s] = a.getX(i); if (s > 1) f[i * s + 1] = a.getY(i); if (s > 2) f[i * s + 2] = a.getZ(i); } return new THREE.BufferAttribute(f, s); };

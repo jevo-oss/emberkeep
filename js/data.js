@@ -1,21 +1,33 @@
 // All names/content original.
 export const WEAPONS = {
-  cleaver: { name: 'Iron Cleaver', desc: 'Swings a heavy arc in front of you.', base: { dmg: 13, cd: 1.15, area: 2.7, arc: 2.6 }, evo: 'gravecleaver', with: 'might', icon: 'cleaver', color: '#c9ccd2',
+  cleaver: { name: 'Iron Cleaver', desc: 'Swings a heavy arc in front of you.', base: { dmg: 13, cd: 1.15, area: 2.7, arc: 2.6 }, evo: 'gravecleaver', with: 'might', style: 'melee', kind: 'slash', icon: 'cleaver', color: '#c9ccd2',
     lv: ['+5 damage', '+15% area', '-10% cooldown', 'Also swings behind you', '+6 damage', '+15% area', '+8 damage & -10% cooldown'] },
-  bow: { name: 'Ashwood Bow', desc: 'Looses arrows at the nearest foe.', base: { dmg: 11, cd: 0.8, n: 1, pierce: 1, speed: 18 }, evo: 'stormstring', with: 'haste', icon: 'bow', color: '#a8743a',
+  bow: { name: 'Ashwood Bow', desc: 'Looses arrows at the nearest foe.', base: { dmg: 11, cd: 0.8, n: 1, pierce: 1, speed: 18 }, evo: 'stormstring', with: 'haste', style: 'ranged', kind: 'missile', icon: 'bow', color: '#a8743a',
     lv: ['+1 arrow', '+4 damage', '+1 pierce', '-12% cooldown', '+1 arrow', '+5 damage', '+1 arrow & +1 pierce'] },
-  staff: { name: 'Ember Staff', desc: 'Hurls fireballs that burst on impact.', base: { dmg: 18, cd: 1.3, rad: 1.6, n: 1, speed: 11 }, evo: 'sunfall', with: 'area', icon: 'staff', color: '#ff7a2a',
+  staff: { name: 'Ember Staff', desc: 'Hurls fireballs that burst on impact.', base: { dmg: 18, cd: 1.3, rad: 1.6, n: 1, speed: 11 }, evo: 'sunfall', with: 'magic', style: 'magic', kind: 'missile', icon: 'staff', color: '#ff7a2a',
     lv: ['+6 damage', '+20% burst size', '+1 fireball', '-12% cooldown', '+8 damage', '+20% burst size', '+1 fireball & +10 damage'] },
-  aura: { name: 'Thorn Ward', desc: 'A ring of thorns hurts anything close.', base: { dmg: 4, cd: 0.5, rad: 2.2 }, evo: 'bramble', with: 'vigor', icon: 'aura', color: '#7ac85a',
+  aura: { name: 'Thorn Ward', desc: 'A ring of thorns hurts anything close.', base: { dmg: 4, cd: 0.5, rad: 2.2 }, evo: 'bramble', with: 'area', style: 'magic', kind: 'aura', icon: 'aura', color: '#7ac85a',
     lv: ['+15% radius', '+2 damage', '+15% radius', '+2 damage', '-15% tick time', '+15% radius', '+4 damage'] },
-  orbit: { name: 'Warden Blades', desc: 'Blades circle you for a while.', base: { dmg: 9, cd: 3.2, n: 2, rad: 2.4, dur: 3 }, evo: 'wheel', with: 'duration', icon: 'orbit', color: '#e0c060',
+  orbit: { name: 'Warden Blades', desc: 'Blades circle you for a while.', base: { dmg: 9, cd: 3.2, n: 2, rad: 2.4, dur: 3 }, evo: 'wheel', with: 'thorns', style: 'melee', kind: 'orbit', icon: 'orbit', color: '#e0c060',
     lv: ['+1 blade', '+4 damage', '+0.8s duration', '+1 blade', '+15% radius', '+5 damage', '+1 blade & +1s duration'] },
-  frost: { name: 'Frost Shards', desc: 'Sprays icy shards that slow foes.', base: { dmg: 7, cd: 1.3, n: 3, speed: 13, pierce: 2 }, evo: 'blizzard', with: 'multi', icon: 'frost', color: '#9ae0ff',
+  frost: { name: 'Frost Shards', desc: 'Sprays icy shards that slow foes.', base: { dmg: 7, cd: 1.3, n: 3, speed: 13, pierce: 2 }, evo: 'blizzard', with: 'regen', style: 'magic', kind: 'missile', icon: 'frost', color: '#9ae0ff',
     lv: ['+2 shards', '+3 damage', '+1 pierce', '-12% cooldown', '+2 shards', '+4 damage', '+3 shards'] },
-  bolt: { name: 'Storm Rod', desc: 'Calls lightning on nearby foes.', base: { dmg: 20, cd: 2.0, n: 2, range: 9 }, evo: 'thunder', with: 'luck', icon: 'bolt', color: '#d8d0ff',
+  bolt: { name: 'Storm Rod', desc: 'Calls lightning on nearby foes.', base: { dmg: 20, cd: 2.0, n: 2, range: 9 }, evo: 'thunder', with: 'luck', style: 'magic', kind: 'strike', rar: 'uncommon', icon: 'bolt', color: '#d8d0ff',
     lv: ['+1 strike', '+8 damage', '-12% cooldown', '+1 strike', '+10 damage', '+1 strike', '+12 damage & +1 strike'] },
-  flask: { name: 'Firebomb Flask', desc: 'Lobs flasks that leave burning ground.', base: { dmg: 10, cd: 2.8, n: 1, rad: 1.5, dur: 2.5 }, evo: 'inferno', with: 'swift', icon: 'flask', color: '#ff9a3a',
+  flask: { name: 'Firebomb Flask', desc: 'Lobs flasks that leave burning ground.', base: { dmg: 10, cd: 2.8, n: 1, rad: 1.5, dur: 2.5 }, evo: 'inferno', with: 'swift', style: 'ranged', kind: 'lob', icon: 'flask', color: '#ff9a3a',
     lv: ['+1 flask', '+4 burn damage', '+20% pool size', '+1s burn', '+1 flask', '+5 burn damage', '+1 flask & +20% size'] },
+  knives: { name: 'Throwing Knives', desc: 'Throws knives at nearby foes.', evo: 'fan', with: 'vigor', style: 'ranged', kind: 'knives', icon: 'cleaver', color: '#d8dce4',
+    lv: ['+1 knife', '+2 damage', '-10% cooldown', '+1 knife', '+3 damage', '+1 pierce', '+1 knife & +3 damage'] },
+  greatsword: { name: 'Ironbrand Greatsword', desc: 'Sweeps a huge arc around you.', evo: 'kingsfall', with: 'multi', style: 'melee', kind: 'sweep', icon: 'cleaver', color: '#e8e0c8',
+    lv: ['+8 damage', '+12% reach', '-10% cooldown', '+10 damage', '+12% reach', '-10% cooldown', '+14 damage'] },
+  dawn: { name: 'Dawnstrike', desc: 'Holy light smites foes around you.', evo: 'gravegrasp', with: 'duration', style: 'magic', kind: 'strike', rar: 'uncommon', icon: 'bolt', color: '#ffe89a',
+    lv: ['+1 strike', '+5 damage', '+20% blast', '-12% cooldown', '+1 strike', '+7 damage', '+1 strike & +20% blast'] },
+  nova: { name: 'Rime Nova', desc: 'Icy bursts on nearby foes freeze them.', evo: 'barrage', with: 'armor', style: 'magic', kind: 'aura', icon: 'frost', color: '#bfefff',
+    lv: ['+2 damage', '+15% burst', '+1 burst', '-12% cooldown', '+3 damage', '+15% burst', '+1 burst & +3 damage'] },
+  crossbow: { name: 'Wyrmbone Crossbow', desc: 'Heavy bolts that pierce in a line.', evo: 'wyrmhunter', with: 'ranged', style: 'ranged', kind: 'missile', rar: 'rare', unlock: ['beat', 'frost'], icon: 'bow', color: '#c8b08a',
+    lv: ['+6 damage', '+2 pierce', '-10% cooldown', '+1 bolt', '+8 damage', '+2 pierce', '+1 bolt & +10 damage'] },
+  chakram: { name: 'Sunsteel Chakram', desc: 'Thrown out and back, cutting all it passes.', evo: 'sunwheel', with: 'magnet', style: 'ranged', kind: 'missile', rar: 'uncommon', unlock: ['beat', 'desert'], icon: 'orbit', color: '#ffd23a',
+    lv: ['+1 chakram', '+4 damage', '+15% range', '-10% cooldown', '+5 damage', '+1 chakram', '+6 damage'] },
 };
 export const EVOS = {
   gravecleaver: { name: 'Gravecleaver', desc: 'A full circle of ruin. Heals on hit.', icon: 'cleaver', color: '#ff5a4a', base: 'cleaver' },
@@ -26,18 +38,12 @@ export const EVOS = {
   blizzard: { name: 'Blizzard', desc: 'A storm of shards that freezes solid.', icon: 'frost', color: '#e8faff', base: 'frost' },
   thunder: { name: 'Thunderhead', desc: 'Lightning that chains between foes.', icon: 'bolt', color: '#fff27a', base: 'bolt' },
   inferno: { name: 'Inferno Flask', desc: 'Wide, lasting firestorms.', icon: 'flask', color: '#ff4a1a', base: 'flask' },
-};
-export const PASSIVES = {
-  might: { name: 'Ogre Gauntlet', desc: '+10% damage', icon: 'gauntlet' },
-  haste: { name: 'Hawk Quiver', desc: '-7% cooldowns', icon: 'quiver' },
-  area: { name: "Sage's Tome", desc: '+10% area', icon: 'tome' },
-  vigor: { name: 'Heart Amulet', desc: '+20 max HP, +0.3 HP/s', icon: 'heart' },
-  duration: { name: 'Sand Hourglass', desc: '+12% duration', icon: 'hourglass' },
-  multi: { name: 'Twin Ring', desc: '+1 projectile (lv 1, 3, 5)', icon: 'ring' },
-  luck: { name: 'Clover Charm', desc: '+5% crit chance, more caskets', icon: 'clover' },
-  swift: { name: 'Wind Boots', desc: '+8% move speed', icon: 'boots' },
-  magnet: { name: 'Lodestone Ring', desc: '+30% pickup range', icon: 'magnet' },
-  armor: { name: 'Iron Plate', desc: '+1 armour', icon: 'plate' },
+  fan: { name: 'Obsidian Fan', desc: 'Fans of obsidian blades.', icon: 'cleaver', color: '#ff7a3a', base: 'knives' },
+  kingsfall: { name: 'Kingsfall', desc: 'A full circle that hits like a falling tower.', icon: 'cleaver', color: '#ffd23a', base: 'greatsword' },
+  gravegrasp: { name: 'Grave Grasp', desc: 'Hands of light hold and burn foes.', icon: 'bolt', color: '#c8ff9a', base: 'dawn' },
+  barrage: { name: 'Rime Barrage', desc: 'Huge freezing barrages.', icon: 'frost', color: '#ffffff', base: 'nova' },
+  wyrmhunter: { name: 'Wyrmhunter Arbalest', desc: 'Volleys of bolts that pass through everything.', icon: 'bow', color: '#ff9a5a', base: 'crossbow' },
+  sunwheel: { name: 'Sunwheel', desc: 'Many chakrams that never stop.', icon: 'orbit', color: '#fff27a', base: 'chakram' },
 };
 export const ITEMS = {
   keg: { name: 'Powder Keg', desc: 'Blows up everything close to you.', rarity: 'Common', icon: 'keg', sell: 15 },
@@ -46,58 +52,11 @@ export const ITEMS = {
   lode: { name: 'Lodestone', desc: 'Pulls in every experience shard.', rarity: 'Common', icon: 'magnet', sell: 10 },
   fury: { name: 'Fury Tonic', desc: '+60% damage for 12 seconds.', rarity: 'Rare', icon: 'tonic', sell: 25 },
 };
-// hp, spd, dmg, xp, radius, flying
-export const ENEMIES = {
-  rat: { name: 'Cellar Rat', hp: 8, spd: 2.5, dmg: 2, xp: 1, r: 0.35 },
-  bat: { name: 'Duskwing', hp: 6, spd: 3.4, dmg: 2, xp: 1, r: 0.35, fly: 1 },
-  imp: { name: 'Ember Imp', hp: 15, spd: 2.7, dmg: 5, xp: 2, r: 0.4 },
-  spider: { name: 'Barrow Spider', hp: 20, spd: 3.1, dmg: 6, xp: 2, r: 0.5 },
-  bonespider: { name: 'Ossuary Crawler', hp: 48, spd: 2.8, dmg: 9, xp: 5, r: 0.5 },
-  goblin: { name: 'Mudling', hp: 26, spd: 2.35, dmg: 7, xp: 3, r: 0.42 },
-  hound: { name: 'Ashen Hound', hp: 30, spd: 4.0, dmg: 8, xp: 3, r: 0.45 },
-  walker: { name: 'Gravewalker', hp: 64, spd: 1.7, dmg: 8, xp: 5, r: 0.45 },
-  skeleton: { name: 'Bone Sentry', hp: 54, spd: 2.15, dmg: 8, xp: 5, r: 0.42 },
-  toad: { name: 'Bloat Toad', hp: 130, spd: 1.35, dmg: 12, xp: 8, r: 0.65 },
-  wraith: { name: 'Hollow Wraith', hp: 95, spd: 2.9, dmg: 11, xp: 8, r: 0.45, fly: 1 },
-  knight: { name: 'Fallen Knight', hp: 210, spd: 1.8, dmg: 14, xp: 12, r: 0.55 },
-};
-export const BOSSES = {
-  warden: { name: 'Sir Varric, the Hollow Warden', hp: 4200, spd: 2.1, dmg: 22, r: 1.1, at: 450 },
-  drake: { name: 'Cindermaw the Ember Drake', hp: 17000, spd: 2.3, dmg: 30, r: 1.8, at: 840 },
-};
-// per-minute waves: [types], spawns per second
-export const WAVES = [
-  [['rat'], 1.4], [['rat', 'bat'], 2.2], [['rat', 'spider', 'bat'], 2.5], [['imp', 'goblin', 'spider'], 2.9], [['goblin', 'hound', 'spider'], 3.3],
-  [['walker', 'spider', 'bat'], 4.0], [['walker', 'skeleton', 'bonespider'], 4.4], [['skeleton', 'bonespider', 'imp'], 4.6], [['skeleton', 'toad', 'wraith'], 5.0],
-  [['knight', 'bonespider', 'wraith'], 5.4], [['knight', 'toad', 'hound'], 6.0], [['knight', 'wraith', 'walker', 'goblin'], 6.6], [['knight', 'wraith', 'toad'], 7.2],
-  [['knight', 'wraith', 'skeleton', 'hound'], 8.0], [['knight', 'wraith', 'toad', 'walker'], 8.5], [['knight', 'wraith', 'toad', 'walker'], 9]];
-export const EVENTS = [{ at: 180, kind: 'stampede', type: 'rat', n: 40 }, { at: 300, kind: 'ring', type: 'bat', n: 36 }, { at: 600, kind: 'ring', type: 'walker', n: 40 }, { at: 780, kind: 'ring', type: 'wraith', n: 30 }];
-export const QUESTS = [
-  { id: 'rats', name: 'Rat Catcher', goal: 300, key: 'k_rat', reward: 40 },
-  { id: 'imps', name: 'Imp Banisher', goal: 150, key: 'k_imp', reward: 40 },
-  { id: 'dead', name: 'Grave Duty', goal: 150, key: 'k_undead', reward: 60 },
-  { id: 'kn', name: 'Knightfall', goal: 30, key: 'k_knight', reward: 80 },
-  { id: 'coin', name: 'Hoarder', goal: 150, key: 'coins', reward: 50 },
-  { id: 'wd', name: "Warden's End", goal: 1, key: 'k_warden', reward: 100 },
-  { id: 'dk', name: 'Dragonsbane', goal: 1, key: 'k_drake', reward: 250 },
-];
-export const CLASSES = [
-  { id: 'sellsword', name: 'Sellsword', type: 'Melee', weapon: 'cleaver', desc: 'Starts with an Iron Cleaver. Takes 1 less damage.', perk: '+1 armour, +10 HP', look: { shirt: '#5a6470', plate: '#8a92a0', helm: '#7a8290', crest: '#b0302a', cape: '#2c4a9a' } },
-  { id: 'huntress', name: 'Huntress', type: 'Ranged', weapon: 'bow', desc: 'Starts with an Ashwood Bow. Light on her feet.', perk: '+10% move speed', look: { shirt: '#4a6a3a', pants: '#4a3a28', hood: '#3a5a2a', cape: '#3a5a2a', hair: '#c8a050' } },
-  { id: 'adept', name: 'Ember Adept', type: 'Magic', weapon: 'staff', desc: 'Starts with an Ember Staff. Spells reach further.', perk: '+10% area', look: { shirt: '#6a2a3a', pants: '#3a2030', hat: '#5a1a2a', sleeve: '#6a2a3a', beard: '#d8d0c0', hair: '#d8d0c0' } },
-  { id: 'oath', name: 'Oathkeeper', type: 'Melee', weapon: 'aura', desc: 'Starts with Thorn Ward. Sturdy and steadfast.', perk: '+25 HP, +0.3 HP/s', unlock: 'Win a run', look: { shirt: '#d8d0b8', plate: '#e0c060', helm: '#e0c060', crest: '#ffffff', cape: '#b03a2a' } },
-  { id: 'storm', name: 'Stormcaller', type: 'Magic', weapon: 'bolt', desc: 'Starts with a Storm Rod. Strikes are lucky.', perk: '+10% crit chance', unlock: 'Finish 3 quests', look: { shirt: '#2a3a6a', pants: '#1a2040', hood: '#2a3a6a', sleeve: '#2a3a6a' } },
-];
-export const META = [
-  { id: 'might', name: 'Might', desc: '+5% damage', max: 5, cost: 60 }, { id: 'armor', name: 'Toughness', desc: '+1 armour', max: 3, cost: 120 },
-  { id: 'hp', name: 'Vitality', desc: '+10 max HP', max: 5, cost: 50 }, { id: 'regen', name: 'Recovery', desc: '+0.2 HP/s', max: 5, cost: 60 },
-  { id: 'speed', name: 'Swiftness', desc: '+5% move speed', max: 3, cost: 90 }, { id: 'magnet', name: 'Magnetism', desc: '+20% pickup range', max: 3, cost: 50 },
-  { id: 'greed', name: 'Greed', desc: '+10% coins', max: 5, cost: 70 }, { id: 'growth', name: 'Wisdom', desc: '+8% experience', max: 5, cost: 80 },
-  { id: 'reroll', name: 'Fortune', desc: '+1 reroll per run', max: 3, cost: 100 }, { id: 'revive', name: 'Second Wind', desc: 'Revive once at half HP', max: 1, cost: 400 },
-];
-export const MAPS = [{ id: 'emberkeep', name: 'Emberkeep', act: 'Act I', desc: 'Rats in the cellars, imps in the hearths and the dead rising from Saint Odra\'s yard. The Hollow Warden stirs at 7:30; Cindermaw descends at 14:00.' },
-  { id: 'saltmarsh', name: 'Saltmarsh Reach', act: 'Act I', soon: 1 }, { id: 'ashpeak', name: 'Ashpeak Mines', act: 'Act I', soon: 1 }, { id: 'gloam', name: 'Gloamwood', act: 'Act II', soon: 1 }];
-export const XP_NEXT = l => Math.floor(5 + l * 4 + Math.pow(l, 1.5) * 0.8);
+// XP curve mirrors the reference exactly: O2(n) = total XP to reach level n
+const NZE = [1, 1.1040895136738123, 1.2190136542044754, 1.3459001926323562, 1.4859942891369484, 1.640670712015276, 1.8114473285278132];
+const OZE = (() => { const t = [0, 0]; let e = 0; for (let l = 1; l < 126; l++) { e += Math.floor(l + 300 * 2 ** Math.floor(l / 7) * NZE[l % 7]); t.push(Math.floor(e / 4)); } return t; })();
+export const XP_TOTAL = n => Math.floor(OZE[Math.min(Math.max(n, 1), 126)] * (1 + (n - 1) / 40));
+export const XP_NEXT = n => XP_TOTAL(n + 1) - XP_TOTAL(n);
 // ---------- icons (original SVG) ----------
 const O = 'stroke="#140c06" stroke-width="1.6" stroke-linejoin="round"';
 const IC = {

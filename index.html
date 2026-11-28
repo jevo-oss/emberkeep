@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Emberkeep: Survive the Siege</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -21,8 +21,9 @@
   <div id="xpbar"><div id="xpfill"></div><span id="lvl">Level 1</span></div>
   <div id="slots"><div id="wslots"></div><div id="pslots"></div></div>
   <div id="timer">0:00</div>
-  <div id="tbtns"><button id="zoombtn">ZOOM &#9656;</button><button id="pausebtn" aria-label="Pause"><i></i><i></i></button></div>
+  <div id="tbtns"><button id="spdBtn" class="hide">1x</button><button id="zoombtn">ZOOM &#9656;</button><button id="pausebtn" aria-label="Pause"><i></i><i></i></button></div>
   <div id="bossbar" class="hide"><div id="bossname"></div><div class="bar"><div id="bossfill"></div></div></div>
+  <div id="sandtag" class="hide">SANDBOX · NO REWARDS</div>
   <div id="tr">
     <div id="mmwrap"><canvas id="mm" width="240" height="240"></canvas><div id="compass"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#2a251e" stroke="#15110b"/><path d="M10 2l3 8h-6z" fill="#d83a2a"/><path d="M10 18l3-8h-6z" fill="#e8e0d0"/></svg></div></div>
     <div class="stat"><span id="kills">0</span><i data-ic="skull"></i></div>
@@ -38,6 +39,6 @@
 <div id="toasts"></div>
 <div id="screen"></div>
 <div id="loading">Loading Emberkeep...<div id="loadtrack"><div id="loadbar"></div></div></div>
-<script type="module" src="js/game.js"></script>
+<script type="module" src="js/game.js?v=7"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@ https://kaylousberg.com, https://github.com/KayKit-Game-Assets
 | Pack | Used for |
 |---|---|
 | Character Pack: Adventurers 1.0 | Sellsword (Knight), Huntress (Rogue Hooded), Ember Adept and Stormcaller (Mage), Oathkeeper (Barbarian), Sir Varric the Hollow Warden (Knight, 2H sword); all player/boss animations |
-| Character Pack: Skeletons 1.0 | Skeleton (Skeleton Minion + blade), Skeleton knight (Skeleton Warrior + axe and shield) |
+| Character Pack: Skeletons 1.0 | Skeleton (Skeleton Minion + blade), Skeleton knight (Skeleton Warrior + axe and shield), Skeleton Mage (hex adepts, barrow lords) |
 | Dungeon Remastered 1.0 | Caskets (chest, gold chest), barrels, crates, torches |
 | Halloween Bits 1.0 | Bones, skulls, ribcages, gravestones, grave markers, lantern posts, iron fence |
 
@@ -31,6 +31,13 @@ https://quaternius.com
 | Bush | ooG6CkLyE8 | Hedges |
 | Rocks / Rock Large | Gl3pcrdnpW / li0YBlBEMz | Rocks |
 | Fence | Ks7xd8O5vy | Wooden fences |
+| Slime Enemy | eSLKTsbl7F | Mudlings, bloodworms, oozes |
+| Goblin | OdCOFSmEhl | Brigands, raiders, cultists |
+| Orc Enemy | Q3z8ZX4kUy | Trolls, brutes, footpad captain |
+| Ghost Skull | TX8r9WBXpe | Floating skulls, wisps |
+| Blue Demon | S7jYW6Amye | Greater fiends, desert djinn |
+| Dragon | VBvzjFIYws | Wyverns, green and black wyrms |
+| Husky | wcWiuEqwzq | Wolves, ice hounds |
 
 ## Isa Lousberg (CC0), via poly.pizza
 

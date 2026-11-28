@@ -4,6 +4,8 @@ import * as THREE from './three.module.min.js';
 const _m = new THREE.Matrix4(), _n = new THREE.Matrix3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
 let seed = 1234; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 export const MAT = new THREE.MeshLambertMaterial({ vertexColors: true });
+// separate material for InstancedMesh users: sharing one material between instanced and plain meshes forces three.js to re-derive program params every draw
+export const MATI = MAT.clone();
 export class Builder {
   constructor(uv = false) { this.p = []; this.c = []; this.n = []; this.uv = uv ? [] : null; }
   add(geo, color, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0, uvs = 1) {

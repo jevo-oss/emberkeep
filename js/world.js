@@ -1,5 +1,5 @@
 import * as THREE from './three.module.min.js';
-import { Builder, MAT, prism, rnd } from './models.js';
+import { Builder, MAT, MATI, prism, rnd } from './models.js';
 import { A, fit, size } from './assets.js';
 import { grassDetail, stoneDetail, stoneBricks, woodPlanks } from './textures.js';
 export const W = 112;
@@ -182,21 +182,25 @@ export function buildWorld(scene) {
     .add(ICO, '#3a5418', 0, 2.15, 0, 1.15, 0.85, 1.1).add(ICO, '#46641e', 0.55, 2.5, 0.35, 0.78, 0.62, 0.78, 0.3, 0.5).add(ICO, '#304a14', -0.6, 2.35, -0.3, 0.8, 0.62, 0.8, 0.2, 1.1).add(ICO, '#527024', 0.05, 2.85, -0.1, 0.62, 0.5, 0.62, 0.5, 0.2);
   const tB = new Builder().cyl(0, 0.6, 0, 0.14, 1.2, '#3e2c1a', 6).cone(0, 1.8, 0, 1.05, 1.7, '#1e3a1a', 7).cone(0, 2.6, 0, 0.8, 1.5, '#26461f', 7, 0.4).cone(0, 3.35, 0, 0.52, 1.2, '#2e5226', 7, 0.8);
   for (const t of trees) shade(t[0] + 0.5, t[1] + 0.7, 2.6 * t[2], 0.5);
-  const mk = (bld, list) => { const im = new THREE.InstancedMesh(bld.geo(), MAT, Math.max(1, list.length)); const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
+  const mk = (bld, list) => { const im = new THREE.InstancedMesh(bld.geo(), MATI, Math.max(1, list.length)); const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
     list.forEach(([x, z, s, r], i) => { m.compose(new THREE.Vector3(x, 0, z), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r), new THREE.Vector3(s, s * (0.9 + rnd() * 0.2), s)); im.setMatrixAt(i, m); const k = 0.85 + rnd() * 0.3; im.setColorAt(i, c.setRGB(k, k, k)); }); scene.add(im); };
   if (false) { for (const t of trees) putH(t[4] ? 'yew' : 'oak', t[0], t[1], (t[4] ? 3.8 : 3.3) * t[2], t[3], 0.8 + rnd() * 0.3); }
   else { mk(tA, trees.filter(t => !t[4])); mk(tB, trees.filter(t => t[4])); }
   { const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), Y = new THREE.Vector3(0, 1, 0);
     for (const n in PL) { const g = fit(n, 1); if (!g) continue; const sz = size(n), k = 1 / sz.y; const CH = {};
       for (const it of PL[n]) { const key = ((it[0] / 28) | 0) + ',' + ((it[1] / 28) | 0); (CH[key] || (CH[key] = [])).push(it); }
-      for (const key in CH) { const L = CH[key]; const im = new THREE.InstancedMesh(g, MAT, L.length);
+      for (const key in CH) { const L = CH[key]; const im = new THREE.InstancedMesh(g, MATI, L.length);
         L.forEach(([x, z, w, h, d, ry, tint, y], i) => { m4.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(Y, ry), new THREE.Vector3(w / (sz.x * k), h, d / (sz.z * k))); im.setMatrixAt(i, m4); im.setColorAt(i, c.setRGB(tint, tint, tint)); });
         im.computeBoundingSphere(); scene.add(im); } } }
   // ---------- scatter decoration (instanced): bones, skulls, tufts, flowers, mushrooms ----------
-  const SC = (bld, n, place, sMin = 0.8, sMax = 1.2, tilt = 0) => { const L = []; for (let i = 0; i < n * 6 && L.length < n; i++) { const p = place(); if (p) L.push(p); } if (!L.length) return;
-    const im = new THREE.InstancedMesh(bld.geo(), MAT, L.length); const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color();
-    L.forEach(([x, z], i) => { const s2 = sMin + rnd() * (sMax - sMin); m.compose(new THREE.Vector3(x, 0, z), q.setFromEuler(e.set((rnd() - 0.5) * tilt, rnd() * 6.3, (rnd() - 0.5) * tilt)), new THREE.Vector3(s2, s2, s2)); im.setMatrixAt(i, m); const k = 0.85 + rnd() * 0.3; im.setColorAt(i, c.setRGB(k, k, k)); });
-    im.computeBoundingSphere(); scene.add(im); };
+  // all scatter is merged into static, chunked, opaque meshes (one draw call per visible chunk, frustum culled)
+  const SCB = {}; const _sm = new THREE.Matrix4(), _sq = new THREE.Quaternion(), _se = new THREE.Euler(), _sv = new THREE.Vector3(), _ss = new THREE.Vector3(), _snm = new THREE.Matrix3();
+  const SC = (bld, n, place, sMin = 0.8, sMax = 1.2, tilt = 0) => { const geo = bld.geo(), GP = geo.attributes.position, GN = geo.attributes.normal, GC = geo.attributes.color; let got = 0;
+    for (let i = 0; i < n * 6 && got < n; i++) { const pl = place(); if (!pl) continue; got++; const [x, z] = pl, s2 = sMin + rnd() * (sMax - sMin), k = 0.85 + rnd() * 0.3;
+      _sm.compose(_sv.set(x, 0, z), _sq.setFromEuler(_se.set((rnd() - 0.5) * tilt, rnd() * 6.3, (rnd() - 0.5) * tilt)), _ss.set(s2, s2, s2)); _snm.getNormalMatrix(_sm);
+      const key = ((x / 28) | 0) + ',' + ((z / 28) | 0); const B2 = SCB[key] || (SCB[key] = { p: [], n: [], c: [] });
+      for (let v = 0; v < GP.count; v++) { _sv.fromBufferAttribute(GP, v).applyMatrix4(_sm); B2.p.push(_sv.x, _sv.y, _sv.z); _sv.fromBufferAttribute(GN, v).applyMatrix3(_snm).normalize(); B2.n.push(_sv.x, _sv.y, _sv.z); B2.c.push(GC.getX(v) * k, GC.getY(v) * k, GC.getZ(v) * k); } } };
+  const flushSC = () => { for (const key in SCB) { const B2 = SCB[key], g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(B2.p, 3)); g2.setAttribute('normal', new THREE.Float32BufferAttribute(B2.n, 3)); g2.setAttribute('color', new THREE.Float32BufferAttribute(B2.c, 3)); g2.computeBoundingSphere(); scene.add(new THREE.Mesh(g2, MAT)); } };
   const anyFree = (pad = 0) => () => { const x = 5 + rnd() * (W - 10), z = 5 + rnd() * (W - 10); return free(x, z) && Math.abs(x - riverX(z)) > RW + 0.8 && Math.hypot(x - SPAWN.x, z - SPAWN.z) > 7 ? [x, z] : null; };
   const nearGrave = () => { const x = 80 + rnd() * 28, z = 30 + rnd() * 22; return free(x, z) ? [x, z] : null; };
   const ICO0 = new THREE.IcosahedronGeometry(1, 0);
@@ -208,8 +212,8 @@ export function buildWorld(scene) {
   const tuft = new LB(); for (let i = 0; i < 5; i++) { const a = i * 1.3; tuft.cone(Math.cos(a) * 0.1, 0.16, Math.sin(a) * 0.1, 0.05, 0.34 + (i % 2) * 0.12, i % 2 ? '#5a7628' : '#4a6620', 3, a, Math.cos(a) * 0.35, Math.sin(a) * 0.35); }
   const flower = new LB(); for (const [dx, dz, col] of [[0, 0, '#e8e8e0'], [0.18, 0.1, '#e8c840'], [-0.12, 0.16, '#e8e8e0'], [0.05, -0.18, '#c85a8a']]) flower.cyl(dx, 0.08, dz, 0.012, 0.16, '#4a6a20', 3).sph(dx, 0.17, dz, 0.045, col, 0.6);
   const mush = new LB().cyl(0, 0.07, 0, 0.03, 0.14, '#e8e0d0', 5).hemi(0, 0.13, 0, 0.09, '#b8302a', 0.7).cyl(0.12, 0.05, 0.05, 0.02, 0.1, '#e8e0d0', 5).hemi(0.12, 0.09, 0.05, 0.06, '#b8302a', 0.7);
-  SC(bone, 150, anyFree(), 1.3, 1.9); SC(bone, 70, nearGrave, 1.3, 1.8); SC(boneX, 110, anyFree(), 1.4, 1.9); SC(skull, 40, anyFree(), 1.4, 1.8); SC(skull, 25, nearGrave, 1.3, 1.7);
-  SC(tuft, 1100, anyFree(), 1.0, 1.9); SC(flower, 260, anyFree(), 1.1, 1.6); SC(mush, 70, anyFree(), 1.2, 1.8);
+  SC(bone, 150, anyFree(), 0.95, 1.35); SC(bone, 70, nearGrave, 0.95, 1.3); SC(boneX, 110, anyFree(), 1.0, 1.35); SC(skull, 40, anyFree(), 1.0, 1.3); SC(skull, 25, nearGrave, 0.95, 1.25);
+  SC(tuft, 1100, anyFree(), 1.0, 1.9); SC(flower, 260, anyFree(), 1.1, 1.6); SC(mush, 70, anyFree(), 1.2, 1.8); flushSC();
   // foam rings round river rocks
   { const fg = new THREE.RingGeometry(0.85, 1.0, 14).rotateX(-Math.PI / 2); const im = new THREE.InstancedMesh(fg, new THREE.MeshBasicMaterial({ color: '#c8d4e0', transparent: true, opacity: 0.35, depthWrite: false }), Math.max(1, foam.length)); const m = new THREE.Matrix4();
     foam.forEach(([x, z, r], i) => { m.makeScale(r * 1.5, 1, r * 1.5).setPosition(x, 0.07, z); im.setMatrixAt(i, m); }); scene.add(im); }

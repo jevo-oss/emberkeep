@@ -154,3 +154,4 @@ h1,h2,h3{margin:0;font-weight:700;color:var(--gold);text-shadow:2px 2px 0 #000}
   .mainmenu{left:auto;right:calc(2vw + var(--sa-r));transform:none;width:min(460px,50vw);bottom:calc(4vh + var(--sa-b))}
   .title{left:calc(var(--sa-l));right:auto;width:50vw}.title h1{font-size:40px}.title p{font-size:12px}
 }
+#hpfill,#xpfill,#bossfill{width:100%!important;transform-origin:0 50%;transition:none!important;will-change:transform}

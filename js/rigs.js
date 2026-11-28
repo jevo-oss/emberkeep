@@ -14,47 +14,53 @@ export class FB extends Builder {
 }
 // ---------- weapons (built pointing +Y from the grip at origin) ----------
 export function weapon(b, kind, x, y, z, rx = 1.35) {
-  const w = b; b.xf = new THREE.Matrix4().makeRotationX(rx).setPosition(x, y, z);
-  if (kind === 'sword' || kind === 'cleaver') w.cy(0, 0, 0, 0.028, 0.18, '#3a2616', 5).b(0, 0.1, 0, 0.2, 0.04, 0.06, '#a8882c').b(0, 0.44, 0, kind === 'cleaver' ? 0.11 : 0.06, 0.62, 0.025, '#c8ccd4').k(0, 0.79, 0, 0.045, 0.1, '#c8ccd4', 4);
-  else if (kind === 'bow') { w.cy(0, 0, 0, 0.03, 0.16, '#3a2616', 5); for (let i = -3; i <= 3; i++) if (i) w.cy(0, i * 0.12, 0.12 - Math.abs(i) * 0.035, 0.024, 0.15, '#7a5228', 4, 1, -Math.sign(i) * 0.35); w.b(0, 0, -0.02, 0.01, 0.74, 0.01, '#e8e0c8'); }
-  else if (kind === 'staff') w.cy(0, 0.3, 0, 0.03, 1.3, '#4a3018', 5).k(0, 1.0, 0, 0.1, 0.12, '#8a6a2a', 5, Math.PI).s(0, 1.06, 0, 0.09, '#ff8a2a');
-  else if (kind === 'rod') w.cy(0, 0.25, 0, 0.03, 1.1, '#2a2a3a', 5).s(0, 0.86, 0, 0.09, '#7ad0ff').k(0, 0.98, 0, 0.05, 0.14, '#c8e8ff', 4);
-  else if (kind === 'mace') w.cy(0, 0.2, 0, 0.03, 0.6, '#3a2616', 5).s(0, 0.55, 0, 0.11, '#c8b060').k(0, 0.68, 0, 0.04, 0.1, '#e0d080', 4);
-  else if (kind === 'club') w.cy(0, 0.22, 0, 0.04, 0.55, '#5a3a1e', 5, 1.9);
-  else if (kind === 'flail') { w.cy(0, 0.35, 0, 0.035, 0.75, '#3a2616', 5).s(0, 0.8, 0, 0.17, '#3a3d44'); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; w.k(Math.cos(a) * 0.17, 0.8, Math.sin(a) * 0.17, 0.045, 0.14, '#9aa0a8', 4, 0, -a, Math.PI / 2); } }
-  else if (kind === 'scythe') w.cy(0, 0.3, 0, 0.025, 1.3, '#2a2420', 5).b(0.18, 0.95, 0, 0.42, 0.06, 0.02, '#b8c0c8', 0, 0, -0.3);
+  b.xf = new THREE.Matrix4().makeRotationX(rx).setPosition(x, y, z); const w = b;
+  if (kind === 'sword' || kind === 'cleaver') w.cy(0, -0.02, 0, 0.022, 0.16, '#2a1c10', 4).b(0, 0.07, 0, 0.18, 0.03, 0.04, '#6a5a3a').b(0, 0.5, 0, kind === 'cleaver' ? 0.07 : 0.05, 0.82, 0.018, '#a8aeb6').k(0, 0.95, 0, 0.035, 0.09, '#a8aeb6', 4);
+  else if (kind === 'halberd') w.cy(0, 0.35, 0, 0.022, 2.3, '#2a2420', 4).k(0, 1.62, 0, 0.045, 0.26, '#8a909a', 4).b(0.09, 1.3, 0, 0.16, 0.22, 0.025, '#5a5e68').b(-0.06, 1.34, 0, 0.08, 0.05, 0.03, '#5a5e68').b(0, -0.82, 0, 0.05, 0.08, 0.05, '#3a3c42');
+  else if (kind === 'spear') w.cy(0, 0.45, 0, 0.02, 1.9, '#4a3420', 4).k(0, 1.48, 0, 0.05, 0.22, '#9aa0a8', 4).b(0, 1.32, 0, 0.14, 0.03, 0.02, '#9aa0a8');
+  else if (kind === 'bow') { w.cy(0, 0, 0, 0.022, 0.14, '#3a2616', 4); for (let i = -4; i <= 4; i++) if (i) w.cy(0, i * 0.12, 0.1 - Math.abs(i) * 0.022, 0.017, 0.14, '#5a3a1c', 4, 1, -Math.sign(i) * 0.25); w.b(0, 0, -0.01, 0.006, 0.96, 0.006, '#d8d0b8'); }
+  else if (kind === 'staff') w.cy(0, 0.45, 0, 0.022, 1.6, '#3a2814', 4).k(0, 1.27, 0, 0.07, 0.1, '#6a5a2a', 4, Math.PI).s(0, 1.33, 0, 0.065, '#e8702a');
+  else if (kind === 'rod') w.cy(0, 0.4, 0, 0.02, 1.4, '#1e1e2a', 4).s(0, 1.12, 0, 0.06, '#7ad0ff').k(0, 1.22, 0, 0.035, 0.12, '#c8e8ff', 4);
+  else if (kind === 'mace') w.cy(0, 0.25, 0, 0.022, 0.7, '#2a1c10', 4).s(0, 0.62, 0, 0.08, '#8a7a4a').k(0, 0.72, 0, 0.03, 0.08, '#a89a60', 4);
+  else if (kind === 'club') w.cy(0, 0.22, 0, 0.03, 0.55, '#4a3018', 4, 1.8);
+  else if (kind === 'dagger') w.cy(0, 0, 0, 0.018, 0.1, '#2a1c10', 4).b(0, 0.2, 0, 0.035, 0.32, 0.012, '#9aa0a8');
+  else if (kind === 'flail') { w.cy(0, 0.35, 0, 0.025, 0.75, '#2a1c10', 4).s(0, 0.8, 0, 0.14, '#2a2c30'); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; w.k(Math.cos(a) * 0.14, 0.8, Math.sin(a) * 0.14, 0.035, 0.12, '#7a8088', 4, 0, -a, Math.PI / 2); } }
+  else if (kind === 'scythe') w.cy(0, 0.4, 0, 0.018, 1.5, '#1e1a16', 4).b(0.2, 1.12, 0, 0.46, 0.05, 0.015, '#9aa0a8', 0, 0, -0.3);
   b.xf = null; return b;
 }
-// ---------- humanoid parts (height ~1.8 at scale 1) ----------
-// o: skin, hair, shirt, sleeve, pants, boots, belt, plate, helm, crest, hood, hat, beard, cape, robe, bone, eyes, horns, glove
+// segment helper: thin tapered cylinder between two points in the XY plane (z const)
+function seg(b, p, q, r, col, rt = 0.8, z = 0) { const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy); return b.cy((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, z, r, L, col, 4, rt, 0, 0, Math.atan2(-dx, dy)); }
+// ---------- humanoid parts: slim OSRS-like proportions, height ~1.75 at scale 1 ----------
+// o: skin, hair, shirt, sleeve, pants, boots, belt, plate, helm, crest, hood, hat, beard, cape, robe, bone, eyes, horns, glove, tabard
 export function humanParts(o = {}) {
-  const skin = o.skin || '#c89a70', shirt = o.shirt || '#6a6458', pants = o.pants || '#4a4038', boots = o.boots || '#2e241a', sleeve = o.sleeve || shirt, glove = o.glove || skin;
-  const thin = o.bone ? 0.55 : 1, P = {};
-  const leg = () => { const b = new FB(); if (o.robe) return b.cy(0, -0.36, 0, 0.09 * thin, 0.72, o.robe, 5, 1.1).b(0, -0.76, 0.04, 0.14, 0.08, 0.22, boots);
-    b.cy(0, -0.2, 0, 0.085 * thin, 0.42, pants, 5, 1.1).cy(0, -0.56, 0, 0.07 * thin, 0.36, o.shin || pants, 5, 1.1).b(0, -0.75, 0.04, 0.15, 0.09, 0.24, boots); if (o.bone) b.s(0, -0.4, 0.02, 0.06, o.bone); return b; };
-  P.legL = [leg(), [-0.12, 0.8, 0]]; P.legR = [leg(), [0.12, 0.8, 0]];
+  const skin = o.skin || '#a87a58', shirt = o.shirt || '#4a463e', pants = o.pants || '#3a332c', boots = o.boots || '#3a2414', sleeve = o.sleeve || shirt, glove = o.glove || skin;
+  const th = o.bone ? 0.5 : (o.thin || 1), P = {};
+  const leg = () => { const b = new FB(); if (o.robe) return b.cy(0, -0.42, 0, 0.075 * th, 0.84, o.robe, 4, 0.75).b(0, -0.84, 0.03, 0.09, 0.06, 0.16, boots);
+    b.cy(0, -0.22, 0, 0.058 * th, 0.44, pants, 4, 1.25).cy(0, -0.62, 0, 0.045 * th, 0.4, o.shin || pants, 4, 1.15).b(0, -0.84, 0.035, 0.085, 0.06, 0.17, boots); if (o.bone) b.s(0, -0.43, 0.01, 0.04, o.bone); return b; };
+  P.legL = [leg(), [-0.085, 0.87, 0]]; P.legR = [leg(), [0.085, 0.87, 0]];
   const t = new FB();
-  if (o.bone) { t.cy(0, 0.25, 0, 0.035, 0.6, o.bone, 4); for (let i = 0; i < 4; i++) t.cy(0, 0.18 + i * 0.1, 0.02, 0.17 - i * 0.012, 0.035, o.bone, 6, 1, 0, 0, 0, 0.55); t.b(0, 0.0, 0, 0.3, 0.08, 0.14, o.bone).b(0, 0.55, 0, 0.44, 0.06, 0.1, o.bone); }
-  else { t.b(0, 0.29, 0, 0.44, 0.56, 0.26, shirt).b(0, 0.6, 0, 0.5, 0.08, 0.28, o.plate || shirt).b(0, 0.04, 0, 0.42, 0.08, 0.28, o.belt || '#3a2a1a');
-    if (o.plate) t.b(0, 0.34, 0.135, 0.34, 0.4, 0.02, o.plate).b(-0.29, 0.58, 0, 0.18, 0.12, 0.3, o.plate).b(0.29, 0.58, 0, 0.18, 0.12, 0.3, o.plate);
-    if (o.tabard) t.b(0, 0.12, 0.15, 0.2, 0.5, 0.02, o.tabard);
-    if (o.robe) t.cy(0, -0.2, 0, 0.27, 0.55, o.robe, 6, 0.8);
-    if (o.cape) t.b(0, 0.12, -0.16, 0.46, 0.92, 0.03, o.cape, 0.12);
-    if (o.belt) t.b(0, 0.04, 0.15, 0.07, 0.07, 0.02, '#d8b040'); }
-  t.cy(0, 0.68, 0, 0.07, 0.1, o.bone || skin, 5);
-  const h = new FB(), hy = 0.18;
-  if (o.bone) h.s(0, hy, 0.01, 0.15, o.bone, 1.1, 1.05).b(-0.055, hy + 0.01, 0.13, 0.05, 0.05, 0.03, '#141010').b(0.055, hy + 0.01, 0.13, 0.05, 0.05, 0.03, '#141010').b(0, hy - 0.11, 0.08, 0.13, 0.05, 0.08, o.bone);
-  else { h.b(0, hy, 0, 0.27, 0.3, 0.28, skin).b(-0.065, hy + 0.02, 0.141, 0.05, 0.045, 0.01, o.eyes || '#1a1410').b(0.065, hy + 0.02, 0.141, 0.05, 0.045, 0.01, o.eyes || '#1a1410').b(0, hy - 0.04, 0.15, 0.05, 0.07, 0.04, skin); }
-  if (o.helm) { h.b(0, hy + 0.04, 0, 0.31, 0.32, 0.32, o.helm).b(0, hy + 0.02, 0.161, 0.22, 0.04, 0.01, '#101010').b(0, hy - 0.06, 0.161, 0.04, 0.12, 0.01, '#101010'); if (o.crest) h.b(0, hy + 0.27, -0.02, 0.05, 0.14, 0.3, o.crest); if (o.horns) h.k(-0.18, hy + 0.2, 0, 0.04, 0.2, o.horns, 4, 0, 0, 0.6).k(0.18, hy + 0.2, 0, 0.04, 0.2, o.horns, 4, 0, 0, -0.6); }
-  else if (o.hood) h.b(0, hy + 0.06, -0.02, 0.32, 0.32, 0.32, o.hood).k(0, hy + 0.27, -0.06, 0.15, 0.16, o.hood, 4, -0.3, Math.PI / 4).b(0, hy - 0.05, -0.12, 0.34, 0.28, 0.12, o.hood).b(0, hy + 0.01, 0.141, 0.2, 0.18, 0.02, o.face || '#141018');
-  else if (!o.bone) { h.b(0, hy + 0.15, -0.02, 0.29, 0.07, 0.3, o.hair || '#3a2618').b(0, hy + 0.03, -0.13, 0.29, 0.26, 0.05, o.hair || '#3a2618'); }
-  if (o.hat) h.cy(0, hy + 0.18, 0, 0.27, 0.03, o.hat, 8).k(0, hy + 0.42, -0.04, 0.15, 0.46, o.hat, 6, -0.18);
-  if (o.beard) h.k(0, hy - 0.16, 0.12, 0.12, 0.28, o.beard, 5, Math.PI);
-  if (o.horns && !o.helm) h.k(-0.11, hy + 0.2, 0, 0.04, 0.16, o.horns, 4, 0, 0, 0.4).k(0.11, hy + 0.2, 0, 0.04, 0.16, o.horns, 4, 0, 0, -0.4);
-  if (o.ears) h.k(-0.17, hy + 0.04, 0, 0.04, 0.18, o.ears, 4, 0, 0, 1.4).k(0.17, hy + 0.04, 0, 0.04, 0.18, o.ears, 4, 0, 0, -1.4);
-  P.torso = [t, [0, 0.78, 0]]; P.head = [h, [0, 1.48, 0]];
-  const arm = () => { const b = new FB(); b.cy(0, -0.15, 0, 0.07 * thin, 0.3, sleeve, 5, 1.05).cy(0, -0.43, 0, 0.06 * thin, 0.28, o.forearm || sleeve, 5, 1.1).b(0, -0.6, 0, 0.1, 0.1, 0.1, glove); return b; };
-  P.armL = [arm(), [-0.29, 1.32, 0]]; P.armR = [arm(), [0.29, 1.32, 0]];
+  if (o.bone) { t.cy(0, 0.28, 0, 0.022, 0.62, o.bone, 4); for (let i = 0; i < 4; i++) t.cy(0, 0.24 + i * 0.075, 0.015, 0.12 - i * 0.008, 0.028, o.bone, 6, 1, 0, 0, 0, 0.55); t.b(0, 0.02, 0, 0.2, 0.06, 0.1, o.bone).b(0, 0.55, 0, 0.32, 0.04, 0.07, o.bone); }
+  else { t.cy(0, 0.3, 0, 0.21 * (o.bulk || 1), 0.56, shirt, 4, 1.3, 0, Math.PI / 4, 0, 0.58).b(0, 0.02, 0, 0.27, 0.07, 0.16, o.belt || '#2a2016');
+    if (o.plate) t.cy(0, 0.36, 0.01, 0.215 * (o.bulk || 1), 0.4, o.plate, 4, 1.3, 0, Math.PI / 4, 0, 0.6).b(-0.2, 0.57, 0, 0.11, 0.07, 0.17, o.plate).b(0.2, 0.57, 0, 0.11, 0.07, 0.17, o.plate);
+    if (o.tabard) t.b(0, 0.12, 0.1, 0.13, 0.42, 0.012, o.tabard);
+    if (o.robe) t.cy(0, -0.25, 0, 0.17, 0.6, o.robe, 5, 0.7);
+    if (o.cape) t.b(0, 0.1, -0.11, 0.3, 0.86, 0.02, o.cape, 0.1);
+    if (o.belt) t.b(0, 0.02, 0.085, 0.05, 0.05, 0.012, '#a89040'); }
+  t.cy(0, 0.64, 0, 0.045, 0.1, o.bone || skin, 4);
+  const h = new FB(), hy = 0.13;
+  if (o.bone) h.s(0, hy, 0.01, 0.11, o.bone, 1.15, 1.05).b(-0.04, hy + 0.01, 0.095, 0.035, 0.035, 0.02, '#141010').b(0.04, hy + 0.01, 0.095, 0.035, 0.035, 0.02, '#141010').b(0, hy - 0.09, 0.05, 0.09, 0.04, 0.07, o.bone);
+  else { h.b(0, hy, 0, 0.19, 0.23, 0.2, skin).b(-0.045, hy + 0.015, 0.101, 0.035, 0.03, 0.008, o.eyes || '#1a1008').b(0.045, hy + 0.015, 0.101, 0.035, 0.03, 0.008, o.eyes || '#1a1008').b(0, hy - 0.03, 0.108, 0.035, 0.05, 0.03, skin); }
+  if (o.helm) { h.b(0, hy + 0.03, -0.005, 0.22, 0.25, 0.22, o.helm).b(0, hy + 0.15, -0.005, 0.18, 0.04, 0.18, o.helm).b(0, hy + 0.01, 0.106, 0.15, 0.03, 0.01, '#0c0c0c').b(0, hy - 0.05, 0.106, 0.03, 0.09, 0.01, '#0c0c0c');
+    if (o.crest) h.b(0, hy + 0.2, -0.04, 0.035, 0.12, 0.2, o.crest, 0.3).b(0, hy + 0.12, -0.14, 0.03, 0.14, 0.05, o.crest, 0.5); if (o.horns) h.k(-0.13, hy + 0.15, 0, 0.03, 0.16, o.horns, 4, 0, 0, 0.6).k(0.13, hy + 0.15, 0, 0.03, 0.16, o.horns, 4, 0, 0, -0.6); }
+  else if (o.hood) h.b(0, hy + 0.04, -0.015, 0.23, 0.26, 0.23, o.hood).k(0, hy + 0.2, -0.05, 0.1, 0.12, o.hood, 4, -0.4, Math.PI / 4).b(0, hy - 0.05, -0.1, 0.24, 0.2, 0.08, o.hood).b(0, hy - 0.01, 0.103, 0.14, 0.13, 0.012, o.face || skin).b(-0.035, hy + 0.005, 0.111, 0.03, 0.025, 0.006, o.eyes || '#1a1008').b(0.035, hy + 0.005, 0.111, 0.03, 0.025, 0.006, o.eyes || '#1a1008').b(0, hy + 0.07, 0.106, 0.17, 0.04, 0.02, o.hood);
+  else if (!o.bone) { h.b(0, hy + 0.12, -0.015, 0.2, 0.05, 0.21, o.hair || '#2a1a10').b(0, hy + 0.02, -0.095, 0.2, 0.2, 0.04, o.hair || '#2a1a10'); }
+  if (o.hat) h.cy(0, hy + 0.13, 0, 0.2, 0.025, o.hat, 8).k(0, hy + 0.33, -0.04, 0.1, 0.4, o.hat, 5, -0.22);
+  if (o.beard) h.k(0, hy - 0.13, 0.08, 0.08, 0.24, o.beard, 4, Math.PI);
+  if (o.horns && !o.helm) h.k(-0.08, hy + 0.15, 0, 0.03, 0.13, o.horns, 4, 0, 0, 0.4).k(0.08, hy + 0.15, 0, 0.03, 0.13, o.horns, 4, 0, 0, -0.4);
+  if (o.ears) h.k(-0.12, hy + 0.03, 0, 0.03, 0.16, o.ears, 3, 0, 0, 1.3).k(0.12, hy + 0.03, 0, 0.03, 0.16, o.ears, 3, 0, 0, -1.3);
+  P.torso = [t, [0, 0.85, 0]]; P.head = [h, [0, 1.47, 0]];
+  const arm = () => { const b = new FB(); b.cy(0, -0.15, 0, 0.045 * th, 0.3, sleeve, 4, 1.15).cy(0, -0.43, 0, 0.038 * th, 0.28, o.forearm || sleeve, 4, 1.1).b(0, -0.6, 0, 0.065, 0.075, 0.065, glove); if (o.plate) b.b(0, -0.02, 0, 0.11, 0.07, 0.12, o.plate); return b; };
+  P.armL = [arm(), [-0.215, 1.39, 0]]; P.armR = [arm(), [0.215, 1.39, 0]];
   return P;
 }
 // ---------- pose: returns local euler + dy for a part key ----------
@@ -79,40 +85,51 @@ export function pose(key, ph, sp, t, out = E) {
   return dy;
 }
 // ---------- rigs ----------
-const hum = (o, wpn, off) => { const P = humanParts(o); if (wpn) weapon(P.armR[0], wpn, 0, -0.6, 0.02); if (off === 'shield') P.armL[0].cy(-0.06, -0.42, 0.02, 0.22, 0.04, o.shield || '#5a3a20', 8, 1, 0, 0, Math.PI / 2).cy(-0.085, -0.42, 0.02, 0.07, 0.03, o.boss || '#c0a040', 6, 1, 0, 0, Math.PI / 2);
-  if (off === 'bow') weapon(P.armL[0], 'bow', 0, -0.6, 0.05, 0.15);
+const shield = (b, c1, c2, r = 0.17) => b.cy(-0.055, -0.42, 0.02, r, 0.035, c1, 6, 1, 0, 0, Math.PI / 2).cy(-0.075, -0.42, 0.02, r * 0.3, 0.025, c2, 5, 1, 0, 0, Math.PI / 2);
+const hum = (o, wpn, off, wrx = 1.1) => { const P = humanParts(o); if (wpn) weapon(P.armR[0], wpn, 0, -0.6, 0.02, wrx); if (off === 'shield') shield(P.armL[0], o.shield || '#4a3018', o.boss || '#8a7a4a');
+  if (off === 'bow') weapon(P.armL[0], 'bow', 0, -0.6, 0.04, 0.15);
   const z = o.zombie; return [['legL', P.legL], ['legR', P.legR], ['torso', P.torso], ['head', P.head], [z ? 'zArmL' : 'armL', P.armL], [z ? 'zArmR' : 'armR', P.armR]]; };
-function quad(o) { // rat / hound: body along +z
-  const L = o.len, bw = o.w, hgt = o.hip; const body = new FB().s(0, hgt + bw * 0.1, 0, bw, o.c, 0.85, L / bw / 2 * 0.85).s(0, hgt + bw * 0.55, L * 0.42, bw * 0.75, o.c2 || o.c, 0.85, 1.15);
-  const hd = new FB().s(0, 0, bw * 0.3, bw * 0.75, o.c, 0.8, 1.2).k(0, -0.02, bw * 1.05, bw * 0.4, bw * 0.9, o.snout || o.c, 5, Math.PI / 2).b(-bw * 0.3, bw * 0.25, bw * 0.75, bw * 0.16, bw * 0.16, 0.02, o.eye || '#141010').b(bw * 0.3, bw * 0.25, bw * 0.75, bw * 0.16, bw * 0.16, 0.02, o.eye || '#141010')
-    .k(-bw * 0.4, bw * 0.62, bw * 0.1, bw * 0.2, bw * 0.5, o.ear || o.c, 4, -0.2, 0, 0.3).k(bw * 0.4, bw * 0.62, bw * 0.1, bw * 0.2, bw * 0.5, o.ear || o.c, 4, -0.2, 0, -0.3).s(0, -0.02, bw * 1.5, bw * 0.12, o.nose || '#1a1210');
-  const tl = new FB().cy(0, 0, -o.tail / 2, o.tr, o.tail, o.tc || o.c, 4, 0.3, -Math.PI / 2 + 0.25);
-  const leg = () => new FB().cy(0, -hgt / 2, 0, o.lr, hgt, o.lc || o.c, 5, 1.2).b(0, -hgt + 0.02, o.lr * 0.6, o.lr * 2.2, 0.04, o.lr * 3, o.pc || o.lc || o.c);
-  const fx = bw * 0.55, fz = L * 0.33;
-  return [['body', [body, [0, 0, 0]]], ['head', [hd, [0, hgt + bw * 0.6, L * 0.5]]], ['tail', [tl, [0, hgt + bw * 0.2, -L * 0.48]]],
+function quad(o) { // rat / hound: slim body along +z, thin legs
+  const L = o.len, bw = o.w, hgt = o.hip; const body = new FB().s(0, hgt + bw * 0.1, -L * 0.05, bw, o.c, 0.8, L / bw / 2 * 0.8).s(0, hgt + bw * 0.35, L * 0.3, bw * 0.8, o.c2 || o.c, 0.85, 1.1);
+  const hd = new FB().s(0, 0, bw * 0.2, bw * 0.62, o.c, 0.8, 1.15).k(0, -0.03, bw * 0.95, bw * 0.34, bw * 0.95, o.snout || o.c, 4, Math.PI / 2).b(-bw * 0.28, bw * 0.2, bw * 0.62, bw * 0.13, bw * 0.13, 0.02, o.eye || '#0c0806').b(bw * 0.28, bw * 0.2, bw * 0.62, bw * 0.13, bw * 0.13, 0.02, o.eye || '#0c0806')
+    .k(-bw * 0.32, bw * 0.55, bw * 0.05, bw * 0.16, bw * 0.42, o.ear || o.c, 3, -0.2, 0, 0.3).k(bw * 0.32, bw * 0.55, bw * 0.05, bw * 0.16, bw * 0.42, o.ear || o.c, 3, -0.2, 0, -0.3).s(0, -0.03, bw * 1.42, bw * 0.1, o.nose || '#1a1210');
+  const tl = new FB().cy(0, 0, -o.tail / 2, o.tr, o.tail, o.tc || o.c, 4, 0.25, -Math.PI / 2 + 0.2);
+  const leg = () => new FB().cy(0, -hgt / 2, 0, o.lr, hgt, o.lc || o.c, 4, 1.3).b(0, -hgt + 0.015, o.lr * 0.8, o.lr * 2, 0.03, o.lr * 3.2, o.pc || o.lc || o.c);
+  const fx = bw * 0.45, fz = L * 0.3;
+  return [['body', [body, [0, 0, 0]]], ['head', [hd, [0, hgt + bw * 0.5, L * 0.45]]], ['tail', [tl, [0, hgt + bw * 0.1, -L * 0.45]]],
     ['qFL', [leg(), [-fx, hgt, fz]]], ['qFR', [leg(), [fx, hgt, fz]]], ['qBL', [leg(), [-fx, hgt, -fz]]], ['qBR', [leg(), [fx, hgt, -fz]]]];
 }
+function spiderRig(c) { // spindly: small cephalothorax, long abdomen, 8 long two-segment legs
+  const P = [['body', [new FB().s(0, 0.4, -0.42, 0.26, c.ab, 0.75, 1.7).s(0, 0.47, -0.5, 0.13, c.mark, 0.5, 1.1).s(0, 0.36, 0.02, 0.15, c.th, 0.7, 1.1).s(0, 0.37, 0.17, 0.09, c.th, 0.8, 0.9)
+    .b(-0.04, 0.42, 0.25, 0.03, 0.03, 0.02, c.eye).b(0.04, 0.42, 0.25, 0.03, 0.03, 0.02, c.eye).k(-0.035, 0.29, 0.25, 0.018, 0.1, c.leg, 3, 2.0).k(0.035, 0.29, 0.25, 0.018, 0.1, c.leg, 3, 2.0), [0, 0, 0]]]];
+  const ang = [0.95, 0.35, -0.25, -0.85], zs = [0.12, 0.05, -0.02, -0.08];
+  for (let i = 0; i < 8; i++) { const side = i < 4 ? -1 : 1, j = i % 4; const l = new FB(), k = [side * 0.52, 0.34], f = [side * 1.18, -0.36];
+    seg(l, [0, 0], k, 0.026, c.leg, 0.75); seg(l, k, f, 0.019, c.leg2, 0.55); l.s(k[0], k[1], 0, 0.03, c.joint);
+    const g = l.flat(); g.rotateY(side * -ang[j]); P.push(['l' + i, [{ flat: () => g }, [side * 0.08, 0.36, zs[j]]]]); }
+  return P;
+}
 export const RIGS = {
-  rat: { h: 0.5, parts: quad({ len: 0.85, w: 0.2, hip: 0.14, c: '#7a6e62', c2: '#6a5e54', snout: '#8a7e70', ear: '#d89a94', nose: '#e8a0a0', tail: 0.6, tr: 0.03, tc: '#d0a098', lr: 0.035, lc: '#5e5248', pc: '#d0a098' }) },
-  hound: { h: 1.0, parts: quad({ len: 1.25, w: 0.25, hip: 0.5, c: '#3e3a36', c2: '#4a4440', snout: '#2e2a26', ear: '#2a2622', eye: '#ff5a2a', tail: 0.55, tr: 0.05, lr: 0.06, lc: '#34302c', pc: '#26221e' }) },
-  imp: { h: 1.1, parts: (() => { const p = hum({ skin: '#b0402c', shirt: '#9a3626', pants: '#8a2e20', boots: '#3a1a12', belt: '#3a1a12', horns: '#2a1a12', eyes: '#ffd23a', hair: '#9a3626', ears: '#b0402c' }, 'staff');
-    p.push(['wingL', [new FB().b(-0.28, 0.05, 0, 0.5, 0.3, 0.02, '#5a1a14', 0, 0, 0.3), [-0.12, 1.2, -0.15]]], ['wingR', [new FB().b(0.28, 0.05, 0, 0.5, 0.3, 0.02, '#5a1a14', 0, 0, -0.3), [0.12, 1.2, -0.15]]], ['tail', [new FB().cy(0, 0, -0.25, 0.025, 0.5, '#9a3626', 4, 0.5, -Math.PI / 2 + 0.6).k(0, -0.15, -0.5, 0.06, 0.12, '#2a1a12', 3, Math.PI / 2), [0, 0.8, -0.12]]]); return p; })(), scale: 0.62 },
-  goblin: { h: 1.2, parts: hum({ skin: '#6a9a3a', shirt: '#6a5434', pants: '#4a3c26', boots: '#2a2014', belt: '#2a2014', ears: '#6a9a3a', eyes: '#e83a2a', hair: '#3a2a14' }, 'club', 'shield'), scale: 0.68 },
-  walker: { h: 1.75, parts: hum({ skin: '#8aa074', shirt: '#4e5248', pants: '#3a3a32', forearm: '#8aa074', boots: '#2a2a24', eyes: '#e8f07a', hair: '#2a2a22', zombie: 1 }), scale: 0.97 },
-  skeleton: { h: 1.75, parts: hum({ bone: '#e0dccb', skin: '#e0dccb', sleeve: '#e0dccb', pants: '#e0dccb', boots: '#c8c4b2', glove: '#e0dccb', shield: '#6a4a2a' }, 'sword', 'shield'), scale: 0.97 },
-  knight: { h: 2.0, parts: hum({ skin: '#8a8f98', shirt: '#6a727e', plate: '#8a929e', pants: '#5a626e', shin: '#7a828e', boots: '#3a3e46', sleeve: '#7a828e', glove: '#4a4e56', helm: '#8a929e', crest: '#2a3a8a', tabard: '#2a3a8a', cape: '#1e2a66', belt: '#2a2a2a', shield: '#2a3a8a' }, 'sword', 'shield'), scale: 1.1 },
-  wraith: { h: 1.85, fly: 0.3, parts: (() => { const P = humanParts({ hood: '#2a2236', shirt: '#2a2236', sleeve: '#2a2236', glove: '#d8d0e0', face: '#08060c', eyes: '#7af0ff', robe: '#2a2236' }); P.head[0].b(-0.06, 0.2, 0.155, 0.05, 0.04, 0.02, '#7af0ff').b(0.06, 0.2, 0.155, 0.05, 0.04, 0.02, '#7af0ff');
-    const robe = new FB().k(0, -0.42, 0, 0.42, 1.1, '#241e30', 7, Math.PI); weapon(P.armR[0], 'scythe', 0, -0.6, 0.02); return [['torso', P.torso], ['body', [robe, [0, 0.95, 0]]], ['head', P.head], ['zArmL', P.armL], ['zArmR', P.armR]]; })() },
-  bat: { h: 0.5, fly: 0.95, parts: [['body', [new FB().s(0, 0, 0, 0.13, '#3a2a36', 1.1, 1.2).k(-0.06, 0.15, 0, 0.04, 0.12, '#3a2a36', 4).k(0.06, 0.15, 0, 0.04, 0.12, '#3a2a36', 4).b(-0.045, 0.04, 0.12, 0.04, 0.03, 0.02, '#ff3a3a').b(0.045, 0.04, 0.12, 0.04, 0.03, 0.02, '#ff3a3a'), [0, 0, 0]]],
-    ['wingL', [new FB().b(-0.25, 0, 0, 0.42, 0.02, 0.26, '#4a2e46').b(-0.42, 0, -0.08, 0.16, 0.02, 0.2, '#3a2236', 0, 0.4), [-0.08, 0, 0]]], ['wingR', [new FB().b(0.25, 0, 0, 0.42, 0.02, 0.26, '#4a2e46').b(0.42, 0, -0.08, 0.16, 0.02, 0.2, '#3a2236', 0, -0.4), [0.08, 0, 0]]]], scale: 1.4 },
-  toad: { h: 1.0, parts: [['body', [new FB().s(0, 0.45, 0, 0.5, '#5a7a32', 0.68, 1.0).s(0, 0.35, 0.12, 0.42, '#c8b878', 0.5, 0.9).s(-0.3, 0.42, -0.05, 0.12, '#4a6226').s(0.25, 0.6, -0.15, 0.1, '#4a6226').s(-0.2, 0.78, 0.26, 0.12, '#d8c84a').s(0.2, 0.78, 0.26, 0.12, '#d8c84a').b(-0.2, 0.8, 0.37, 0.05, 0.09, 0.02, '#111').b(0.2, 0.8, 0.37, 0.05, 0.09, 0.02, '#111').b(0, 0.42, 0.46, 0.5, 0.03, 0.04, '#3a4a1e'), [0, 0, 0]]],
-    ['qBL', [new FB().s(0, -0.1, -0.05, 0.2, '#4a6a28', 0.7, 1.5).b(0, -0.25, 0.12, 0.18, 0.04, 0.22, '#4a6a28'), [-0.42, 0.3, -0.15]]], ['qBR', [new FB().s(0, -0.1, -0.05, 0.2, '#4a6a28', 0.7, 1.5).b(0, -0.25, 0.12, 0.18, 0.04, 0.22, '#4a6a28'), [0.42, 0.3, -0.15]]],
-    ['qFL', [new FB().cy(0, -0.12, 0, 0.05, 0.25, '#4a6a28', 5).b(0, -0.25, 0.05, 0.12, 0.03, 0.14, '#4a6a28'), [-0.3, 0.27, 0.3]]], ['qFR', [new FB().cy(0, -0.12, 0, 0.05, 0.25, '#4a6a28', 5).b(0, -0.25, 0.05, 0.12, 0.03, 0.14, '#4a6a28'), [0.3, 0.27, 0.3]]]], scale: 1.1 },
-  spider: { h: 0.6, parts: (() => { const P = [['body', [new FB().s(0, 0.42, -0.38, 0.36, '#5a1410', 0.8, 1.05).s(0, 0.5, -0.38, 0.2, '#8a2418', 0.6, 0.7).s(0, 0.36, 0.08, 0.2, '#2a0e0c', 0.8, 1.0).b(-0.06, 0.42, 0.26, 0.04, 0.04, 0.02, '#ff2a1a').b(0.06, 0.42, 0.26, 0.04, 0.04, 0.02, '#ff2a1a').k(-0.05, 0.3, 0.28, 0.025, 0.12, '#1a0806', 3, 1.9).k(0.05, 0.3, 0.28, 0.025, 0.12, '#1a0806', 3, 1.9), [0, 0, 0]]]];
-    for (let i = 0; i < 8; i++) { const side = i < 4 ? -1 : 1, j = i % 4, a = (j - 1.5) * 0.55; const l = new FB(); const L1 = 0.42, L2 = 0.52;
-      l.cy(side * 0.19, 0.1, 0, 0.032, 0.44, '#3a0e0a', 4, 0.9, 0, 0, -side * (Math.PI / 2 - 0.5)).cy(side * 0.465, -0.08, 0, 0.026, 0.6, '#7a2214', 4, 0.5, 0, 0, side * 0.3);
-      const g = l.flat(); g.rotateY(-side * a); P.push(['l' + i, [{ flat: () => g }, [side * 0.12, 0.36, 0.06]]]); } return P; })(), scale: 1.25 },
+  rat: { h: 0.45, parts: quad({ len: 0.8, w: 0.17, hip: 0.13, c: '#5a4e44', c2: '#4e443a', snout: '#6a5c50', ear: '#a87a74', nose: '#c08080', tail: 0.7, tr: 0.022, tc: '#a87a74', lr: 0.025, lc: '#463c34', pc: '#a87a74' }), scale: 1.1 },
+  hound: { h: 0.9, parts: quad({ len: 1.2, w: 0.2, hip: 0.5, c: '#2e2a28', c2: '#36302c', snout: '#24201e', ear: '#201c1a', eye: '#e84a1a', tail: 0.55, tr: 0.04, lr: 0.04, lc: '#26221e', pc: '#1a1614' }) },
+  imp: { h: 1.0, parts: (() => { const p = hum({ skin: '#7a2418', shirt: '#6a1e14', pants: '#5a1a10', boots: '#2a0e08', belt: '#2a0e08', horns: '#1a0e08', eyes: '#ffd23a', hair: '#6a1e14', ears: '#7a2418' }, 'dagger');
+    p.push(['wingL', [new FB().b(-0.22, 0.05, 0, 0.4, 0.24, 0.015, '#3a100a', 0, 0, 0.3), [-0.08, 1.25, -0.1]]], ['wingR', [new FB().b(0.22, 0.05, 0, 0.4, 0.24, 0.015, '#3a100a', 0, 0, -0.3), [0.08, 1.25, -0.1]]], ['tail', [new FB().cy(0, 0, -0.22, 0.018, 0.45, '#6a1e14', 4, 0.5, -Math.PI / 2 + 0.6).k(0, -0.13, -0.45, 0.045, 0.1, '#1a0e08', 3, Math.PI / 2), [0, 0.85, -0.08]]]); return p; })(), scale: 0.6 },
+  goblin: { h: 1.15, parts: hum({ skin: '#4e6a22', shirt: '#4a3a22', pants: '#3a2e1a', boots: '#2a1e10', belt: '#2a1e10', ears: '#4e6a22', eyes: '#c8281a', hair: '#1e1408', thin: 0.9 }, 'club', 'shield'), scale: 0.66 },
+  walker: { h: 1.7, parts: hum({ skin: '#5e6e48', shirt: '#38382e', pants: '#2a2822', forearm: '#5e6e48', boots: '#1e1c18', eyes: '#d8e05a', hair: '#1a1a14', zombie: 1, thin: 0.9 }), scale: 0.98 },
+  skeleton: { h: 1.7, parts: hum({ bone: '#e4e0d4', skin: '#e4e0d4', sleeve: '#e4e0d4', pants: '#e4e0d4', boots: '#cac6b8', glove: '#e4e0d4', shield: '#5a3e22' }, 'sword', 'shield'), scale: 0.98 },
+  knight: { h: 1.85, parts: hum({ skin: '#4a4e56', shirt: '#33363c', plate: '#4e535c', pants: '#2c2f34', shin: '#4a4e56', boots: '#1c1e22', sleeve: '#40444a', glove: '#26282c', helm: '#4e535c', crest: '#7a1a1a', tabard: '#6a1616', cape: '#4a1010', belt: '#1a1a1a', shield: '#4e535c', boss: '#7a1a1a', bulk: 1.1 }, 'sword', 'shield', 0.9), scale: 1.05 },
+  wraith: { h: 1.8, fly: 0.3, parts: (() => { const P = humanParts({ hood: '#1e1a26', shirt: '#1e1a26', sleeve: '#1e1a26', glove: '#b8b0c4', face: '#060408', eyes: '#7af0ff', robe: '#1e1a26' }); P.head[0].b(-0.035, 0.14, 0.113, 0.03, 0.025, 0.01, '#7af0ff').b(0.035, 0.14, 0.113, 0.03, 0.025, 0.01, '#7af0ff');
+    const robe = new FB().k(0, -0.45, 0, 0.3, 1.1, '#1a1622', 6, Math.PI); weapon(P.armR[0], 'scythe', 0, -0.6, 0.02); return [['torso', P.torso], ['body', [robe, [0, 0.95, 0]]], ['head', P.head], ['zArmL', P.armL], ['zArmR', P.armR]]; })() },
+  bat: { h: 0.4, fly: 0.95, parts: [['body', [new FB().s(0, 0, 0, 0.09, '#2a1e26', 1.15, 1.25).k(-0.04, 0.11, 0, 0.03, 0.09, '#2a1e26', 3).k(0.04, 0.11, 0, 0.03, 0.09, '#2a1e26', 3).b(-0.03, 0.03, 0.085, 0.025, 0.02, 0.015, '#ff3a2a').b(0.03, 0.03, 0.085, 0.025, 0.02, 0.015, '#ff3a2a'), [0, 0, 0]]],
+    ['wingL', [new FB().b(-0.2, 0, 0, 0.34, 0.012, 0.2, '#3a2632').b(-0.36, 0, -0.06, 0.14, 0.012, 0.16, '#2a1a24', 0, 0.4), [-0.05, 0, 0]]], ['wingR', [new FB().b(0.2, 0, 0, 0.34, 0.012, 0.2, '#3a2632').b(0.36, 0, -0.06, 0.14, 0.012, 0.16, '#2a1a24', 0, -0.4), [0.05, 0, 0]]]], scale: 1.4 },
+  toad: { h: 0.8, parts: [['body', [new FB().s(0, 0.38, 0, 0.42, '#3e5a20', 0.62, 1.0).s(0, 0.3, 0.1, 0.35, '#9a9058', 0.48, 0.9).s(-0.25, 0.36, -0.05, 0.1, '#2e4a16').s(0.2, 0.5, -0.12, 0.08, '#2e4a16').s(-0.17, 0.64, 0.22, 0.09, '#b8a83a').s(0.17, 0.64, 0.22, 0.09, '#b8a83a').b(-0.17, 0.66, 0.31, 0.04, 0.07, 0.02, '#0c0c08').b(0.17, 0.66, 0.31, 0.04, 0.07, 0.02, '#0c0c08').b(0, 0.35, 0.39, 0.42, 0.025, 0.03, '#26360e'), [0, 0, 0]]],
+    ['qBL', [new FB().s(0, -0.08, -0.04, 0.16, '#34501a', 0.7, 1.5).b(0, -0.21, 0.1, 0.15, 0.03, 0.2, '#34501a'), [-0.36, 0.25, -0.12]]], ['qBR', [new FB().s(0, -0.08, -0.04, 0.16, '#34501a', 0.7, 1.5).b(0, -0.21, 0.1, 0.15, 0.03, 0.2, '#34501a'), [0.36, 0.25, -0.12]]],
+    ['qFL', [new FB().cy(0, -0.1, 0, 0.035, 0.22, '#34501a', 4).b(0, -0.21, 0.04, 0.1, 0.025, 0.12, '#34501a'), [-0.26, 0.23, 0.26]]], ['qFR', [new FB().cy(0, -0.1, 0, 0.035, 0.22, '#34501a', 4).b(0, -0.21, 0.04, 0.1, 0.025, 0.12, '#34501a'), [0.26, 0.23, 0.26]]]], scale: 1.1 },
+  spider: { h: 0.6, parts: spiderRig({ ab: '#4a1a0e', mark: '#6a2a14', th: '#3a140a', leg: '#4a1a0c', leg2: '#5e2412', joint: '#7a3418', eye: '#e8301a' }), scale: 0.9 },
+  bonespider: { h: 0.6, parts: spiderRig({ ab: '#cfcabc', mark: '#e6e2d6', th: '#bdb8aa', leg: '#d8d4c8', leg2: '#e8e4da', joint: '#f0ece2', eye: '#1a1410' }), scale: 0.72 },
 };
+// on-screen scale pass (v5): humanoids read at the same size relative to towers/bridge as the reference
+for (const [k, m] of Object.entries({ goblin: 1.3, walker: 1.3, skeleton: 1.15, knight: 1.35, imp: 1.4, wraith: 1.35, rat: 1.15, hound: 1.2, toad: 1.1 })) { RIGS[k].scale = (RIGS[k].scale || 1) * m; RIGS[k].h *= m; }
+
 // cache flat geometries
 for (const k in RIGS) RIGS[k].parts = RIGS[k].parts.map(([key, [b, p]]) => ({ key, g: b.flat(), p }));
 // ---------- grouped (non-instanced) rig for player / bosses ----------
@@ -127,32 +144,32 @@ export function animRig(root, dt, sp, rate = 9) {
 
 // ---------- player classes ----------
 const LOOK = {
-  sellsword: { o: { skin: '#c89a70', shirt: '#5a6470', plate: '#9aa2ae', helm: '#8a929e', crest: '#b0302a', cape: '#2c4a9a', pants: '#4a4a50', shin: '#8a929e', sleeve: '#6a7280', glove: '#3a3028', belt: '#3a2a1a', boots: '#2a2a2e' }, w: 'cleaver', off: 'shield', shield: ['#2c4a9a', '#d8b040'] },
-  huntress: { o: { skin: '#d8a880', shirt: '#4a6a3a', pants: '#5a4630', hood: '#3a5a2a', cape: '#3a5a2a', sleeve: '#6a5236', glove: '#4a3424', boots: '#3a2a1a', belt: '#3a2a1a' }, w: null, off: 'bow', quiver: 1 },
-  adept: { o: { skin: '#c89a70', shirt: '#6a2a3a', robe: '#6a2a3a', pants: '#4a1e2a', hat: '#4a1a2a', sleeve: '#6a2a3a', beard: '#d8d0c0', hair: '#d8d0c0', belt: '#c8a040', boots: '#2a1a14' }, w: 'staff' },
-  oath: { o: { skin: '#c89a70', shirt: '#d8d0b8', plate: '#e0c060', helm: '#e0c060', crest: '#f0f0f0', cape: '#b03a2a', pants: '#8a7a50', shin: '#e0c060', sleeve: '#c8b060', glove: '#8a6a30', boots: '#6a5020', tabard: '#f0ece0' }, w: 'mace', off: 'shield', shield: ['#f0ece0', '#b03a2a'] },
-  storm: { o: { skin: '#c89a70', shirt: '#2a3a6a', robe: '#2a3a6a', pants: '#1a2040', hood: '#2a3a6a', sleeve: '#2a3a6a', glove: '#c8c8d8', belt: '#7ad0ff', boots: '#1a1a2a' }, w: 'rod' },
+  sellsword: { o: { skin: '#a87a58', shirt: '#2c2d31', plate: '#3a3c42', helm: '#3c3e44', crest: '#4a2a9a', pants: '#26272b', shin: '#383a40', sleeve: '#303236', glove: '#24252a', belt: '#1e1a14', boots: '#4a2e18', cape: '#1e1e24' }, w: 'halberd', off: 'shield', shield: ['#2e3036', '#5a5c64'], wrx: 0.95 },
+  huntress: { o: { skin: '#b08460', shirt: '#2a3a20', pants: '#3a2e1c', hood: '#24361c', cape: '#24361c', sleeve: '#3e3020', glove: '#2e2216', boots: '#2e2012', belt: '#2a1e12' }, w: null, off: 'bow', quiver: 1 },
+  adept: { o: { skin: '#a87a58', shirt: '#3a1620', robe: '#3a1620', pants: '#2a1018', hat: '#2e1018', sleeve: '#3a1620', beard: '#b8b0a0', hair: '#b8b0a0', belt: '#8a7030', boots: '#1e120c' }, w: 'staff', wrx: 0.25 },
+  oath: { o: { skin: '#a87a58', shirt: '#5a4a26', plate: '#8a7034', helm: '#8a7034', crest: '#d8d0c0', cape: '#6a1a14', pants: '#3e3420', shin: '#7a6430', sleeve: '#6a5a2c', glove: '#3a2e18', boots: '#2e2414', tabard: '#c8c0ae' }, w: 'mace', off: 'shield', shield: ['#c8c0ae', '#6a1a14'], wrx: 0.75 },
+  storm: { o: { skin: '#a87a58', shirt: '#1a2240', robe: '#1a2240', pants: '#12182e', hood: '#1a2240', sleeve: '#1a2240', glove: '#9a9aa8', belt: '#4a8ab8', boots: '#10101a' }, w: 'rod', wrx: 0.25 },
 };
 export function playerModel(id, mat) {
   const L = LOOK[id] || LOOK.sellsword, P = humanParts(L.o);
-  if (L.quiver) P.torso[0].cy(0.1, 0.35, -0.17, 0.07, 0.42, '#5a3a1e', 6, 1, 0.35).b(0.12, 0.6, -0.24, 0.1, 0.1, 0.08, '#e8e0c8');
+  if (L.quiver) P.torso[0].cy(0.07, 0.35, -0.12, 0.05, 0.42, '#3e2814', 5, 1, 0.35).b(0.09, 0.58, -0.18, 0.07, 0.08, 0.06, '#c8c0a8');
   const parts = [['legL', P.legL], ['legR', P.legR], ['torso', P.torso], ['head', P.head], ['armL', P.armL], ['armR', P.armR]].map(([key, [b, p]]) => ({ key, g: b.flat(), p }));
   const r = rigGroup(parts, mat), u = r.userData;
   u.hand = new THREE.Group(); u.hand.position.set(0, -0.6, 0.02); u.armR.add(u.hand); u.offhand = new THREE.Group(); u.offhand.position.set(0, -0.55, 0.04); u.armL.add(u.offhand);
-  if (L.w) { const g = weapon(new FB(), L.w, 0, 0, 0).flat(); u.hand.add(new THREE.Mesh(g, mat)); }
+  if (L.w) { const g = weapon(new FB(), L.w, 0, 0, 0, L.wrx ?? 1.1).flat(); u.hand.add(new THREE.Mesh(g, mat)); }
   if (L.off === 'bow') u.offhand.add(new THREE.Mesh(weapon(new FB(), 'bow', 0, 0, 0, 0.15).flat(), mat));
-  if (L.off === 'shield') { const [c1, c2] = L.shield; u.offhand.add(new THREE.Mesh(new FB().cy(-0.08, 0.1, 0, 0.24, 0.05, c1, 8, 1, 0, 0, Math.PI / 2).cy(-0.11, 0.1, 0, 0.08, 0.03, c2, 6, 1, 0, 0, Math.PI / 2).flat(), mat)); }
-  u.human = 1; return r;
+  if (L.off === 'shield') { const [c1, c2] = L.shield; u.offhand.add(new THREE.Mesh(new FB().cy(-0.05, 0.1, 0, 0.17, 0.035, c1, 6, 1, 0, 0, Math.PI / 2).cy(-0.07, 0.1, 0, 0.05, 0.025, c2, 5, 1, 0, 0, Math.PI / 2).flat(), mat)); }
+  u.human = 1; r.scale.setScalar(1.5); return r;
 }
 export function wardenRig(mat) {
-  const P = humanParts({ skin: '#5a6068', shirt: '#3a3f48', plate: '#56606e', pants: '#2a2d33', shin: '#56606e', helm: '#4a5262', crest: '#a02a24', horns: '#c8c0a8', cape: '#5a1616', sleeve: '#4a5262', glove: '#2a2d33', boots: '#1e2024', tabard: '#5a1616', eyes: '#ff3a2a' });
+  const P = humanParts({ skin: '#3a3e44', shirt: '#26292e', plate: '#3a3e46', pants: '#1e2024', shin: '#3a3e46', helm: '#34383e', crest: '#7a1a14', horns: '#b8b098', cape: '#3e0e0c', sleeve: '#30343a', glove: '#1e2024', boots: '#141518', tabard: '#4a1210', eyes: '#ff3a2a', bulk: 1.15 });
   const parts = [['legL', P.legL], ['legR', P.legR], ['torso', P.torso], ['head', P.head], ['armL', P.armL], ['armR', P.armR]].map(([key, [b, p]]) => ({ key, g: b.flat(), p }));
   const r = rigGroup(parts, mat), u = r.userData; u.hand = new THREE.Group(); u.hand.position.set(0, -0.6, 0.02); u.armR.add(u.hand); u.offhand = new THREE.Group(); u.offhand.position.set(0, -0.55, 0.04); u.armL.add(u.offhand);
-  u.hand.add(new THREE.Mesh(weapon(new FB(), 'flail', 0, 0, 0).flat(), mat)); u.offhand.add(new THREE.Mesh(new FB().cy(-0.08, 0.1, 0, 0.26, 0.05, '#5a1a1a', 8, 1, 0, 0, Math.PI / 2).cy(-0.11, 0.1, 0, 0.08, 0.03, '#9aa0a8', 6, 1, 0, 0, Math.PI / 2).flat(), mat));
-  u.human = 1; r.scale.setScalar(2.3); return r;
+  u.hand.add(new THREE.Mesh(weapon(new FB(), 'flail', 0, 0, 0, 0.9).flat(), mat)); u.offhand.add(new THREE.Mesh(new FB().cy(-0.06, 0.1, 0, 0.2, 0.04, '#3e0e0c', 6, 1, 0, 0, Math.PI / 2).cy(-0.08, 0.1, 0, 0.06, 0.03, '#6a6e76', 5, 1, 0, 0, Math.PI / 2).flat(), mat));
+  u.human = 1; r.scale.setScalar(3.0); return r;
 }
 export function drakeRig(mat) {
-  const R = '#8a2a1a', D = '#5a1810', B = '#d88a3a', H = '#e8dcc0';
+  const R = '#6a1e12', D = '#3e100a', B = '#a8662a', H = '#d8ccb0';
   const body = new FB().s(0, 1.25, 0, 0.75, R, 0.7, 1.35).s(0, 1.05, 0.2, 0.6, B, 0.5, 1.05); for (let i = 0; i < 5; i++) body.k(0, 1.78 - i * 0.03, 0.6 - i * 0.38, 0.08, 0.26, D, 4);
   const neck = new FB().cy(0, 0.35, 0.25, 0.24, 0.8, R, 6, 0.8, 0.7).s(0, 0.05, 0.05, 0.3, R); for (let i = 0; i < 3; i++) neck.k(0, 0.42 + i * 0.22, 0.12 + i * 0.12, 0.06, 0.2, D, 4, -0.3);
   neck.xf = new THREE.Matrix4().makeTranslation(0, 0.72, 0.5); const head = neck.b(0, 0, 0.1, 0.42, 0.34, 0.5, R).b(0, -0.06, 0.48, 0.32, 0.2, 0.36, R).b(0, -0.2, 0.36, 0.3, 0.07, 0.5, D).b(-0.13, 0.12, 0.25, 0.07, 0.05, 0.03, '#ffe24a').b(0.13, 0.12, 0.25, 0.07, 0.05, 0.03, '#ffe24a')

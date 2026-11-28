@@ -85,7 +85,7 @@ export function buildWorld(scene) {
   const PL = {}; const putB = (n, x, z, w, h, d, ry = 0, tint = 1, y = 0) => { (PL[n] || (PL[n] = [])).push([x, z, w, h, d, ry, tint, y]); };
   const putH = (n, x, z, h, ry = 0, tint = 1) => { const sz = size(n), k = h / sz.y; putB(n, x, z, sz.x * k, h, sz.z * k, ry, tint); };
   const foam = []; const BRICK = '#ffffff', STONE = '#8a8884', WOOD = '#5e4026', WOOD2 = '#8a6236', SLATE = '#3a4258', GOLD = '#c8a030', BLUE = '#24448e';
-  const WH = 3.0, WT = 0.6;
+  const WH = 3.2, WT = 0.85;
   const wallSeg = (x0, z0, x1, z1, h = WH, t = WT, cren = true) => { const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz), a = Math.atan2(dx, dz);
     if (A.wall) { const n = Math.max(1, Math.round(L / 2.6)), sl = L / n, th = Math.atan2(-dz, dx); for (let i = 0; i < n; i++) { const f = (i + 0.5) / n; putB('wall', x0 + dx * f, z0 + dz * f, sl + 0.12, h + 0.5, t * 1.3, th); } }
     else wb.tbox((x0 + x1) / 2, h / 2, (z0 + z1) / 2, t, h, L + t * 0.5, BRICK, a, 1.3);

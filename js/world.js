@@ -1,5 +1,6 @@
 import * as THREE from './three.module.min.js';
 import { Builder, MAT, prism, rnd } from './models.js';
+import { A, fit, size } from './assets.js';
 export const W = 112;
 export const SPAWN = { x: 56, z: 64 };
 const riverX = z => 10.5 + 2 * Math.sin(z / 9) + 1 * Math.sin(z / 21);
@@ -65,11 +66,14 @@ export function buildWorld(scene) {
   scene.add(new THREE.Mesh(wg, new THREE.MeshLambertMaterial({ map: wt })));
   // ---------- props ----------
   const st = new Builder(), wb = new Builder(true);
+  const PL = {}; const putB = (n, x, z, w, h, d, ry = 0, tint = 1, y = 0) => { (PL[n] || (PL[n] = [])).push([x, z, w, h, d, ry, tint, y]); };
+  const putH = (n, x, z, h, ry = 0, tint = 1) => { const sz = size(n), k = h / sz.y; putB(n, x, z, sz.x * k, h, sz.z * k, ry, tint); };
   const BRICK = '#ffffff', STONE = '#8a8884', WOOD = '#5e4026', WOOD2 = '#8a6236', SLATE = '#3a4258', GOLD = '#c8a030', BLUE = '#24448e';
   const WH = 3.0, WT = 0.6;
   const wallSeg = (x0, z0, x1, z1, h = WH, t = WT, cren = true) => { const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz), a = Math.atan2(dx, dz);
-    wb.tbox((x0 + x1) / 2, h / 2, (z0 + z1) / 2, t, h, L + t * 0.5, BRICK, a, 1.3);
-    if (cren) for (let i = 0.35; i < L; i += 0.9) { const px = x0 + dx * i / L, pz = z0 + dz * i / L; wb.tbox(px, h + 0.22, pz, t, 0.44, 0.45, BRICK, a, 1.3); }
+    if (A.wall) { const n = Math.max(1, Math.round(L / 2.6)), sl = L / n, th = Math.atan2(-dz, dx); for (let i = 0; i < n; i++) { const f = (i + 0.5) / n; putB('wall', x0 + dx * f, z0 + dz * f, sl + 0.12, h + 0.5, t * 1.3, th); } }
+    else wb.tbox((x0 + x1) / 2, h / 2, (z0 + z1) / 2, t, h, L + t * 0.5, BRICK, a, 1.3);
+    if (cren && !A.wall) for (let i = 0.35; i < L; i += 0.9) { const px = x0 + dx * i / L, pz = z0 + dz * i / L; wb.tbox(px, h + 0.22, pz, t, 0.44, 0.45, BRICK, a, 1.3); }
     for (let i = 0; i <= L; i += 0.5) { const px = x0 + dx * i / L, pz = z0 + dz * i / L; circ(px, pz, t / 2 + 0.25); } };
   const banner = (x, z, ry, h = 2.6) => { st.box(x, h - 0.65, z, 0.7, 1.3, 0.04, BLUE, ry).box(x, h - 0.6, z, 0.12, 1.1, 0.05, GOLD, ry).cyl(x, h, z, 0.03, 0.9, WOOD, 5, ry, 0, Math.PI / 2).cone(x, h - 1.42, z, 0.35, 0.22, BLUE, 3, ry + Math.PI / 6, Math.PI); };
   const octTower = (cx, cz, r, doorDir) => { for (let i = 0; i < 8; i++) { const a0 = (i - 0.5) * Math.PI / 4, a1 = (i + 0.5) * Math.PI / 4; const ca = i * Math.PI / 4;
@@ -82,7 +86,7 @@ export function buildWorld(scene) {
   // Castle (west)
   const X0 = 20, X1 = 46, Z0 = 40, Z1 = 88;
   wallSeg(X0, Z0, X1, Z0); wallSeg(X0, Z0, X0, Z1); wallSeg(X0, Z1, X1, Z1); wallSeg(X1, Z0, X1, 59.5); wallSeg(X1, 68.5, X1, Z1);
-  for (const [x, z] of [[X0, Z0], [X1, Z0], [X0, Z1], [X1, Z1]]) { wb.add(new THREE.CylinderGeometry(1, 1, 1, 10), BRICK, x, 1.9, z, 1.9, 3.8, 1.9, 0, 0, 0, [9, 3]); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; wb.tbox(x + Math.cos(a) * 1.75, 4.0, z + Math.sin(a) * 1.75, 0.5, 0.45, 0.5, BRICK, -a, 1.3); } circ(x, z, 2.2); mm.push({ t: 'disc', x, z, r: 1.9 }); }
+  for (const [x, z] of [[X0, Z0], [X1, Z0], [X0, Z1], [X1, Z1]]) { if (A.tower) { putB('tower', x, z, 4.4, 5.6, 4.4); circ(x, z, 2.2); mm.push({ t: 'disc', x, z, r: 1.9 }); continue; } wb.add(new THREE.CylinderGeometry(1, 1, 1, 10), BRICK, x, 1.9, z, 1.9, 3.8, 1.9, 0, 0, 0, [9, 3]); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; wb.tbox(x + Math.cos(a) * 1.75, 4.0, z + Math.sin(a) * 1.75, 0.5, 0.45, 0.5, BRICK, -a, 1.3); } circ(x, z, 2.2); mm.push({ t: 'disc', x, z, r: 1.9 }); }
   mm.push({ t: 'rect', x0: X0, z0: Z0, x1: X1, z1: Z1, hollow: 1 });
   for (let z = 44; z < 86; z += 6) if (z < 58 || z > 70) banner(X1 + 0.34, z, Math.PI / 2);
   // castle interior: hall wall dividing, tables, paintings, chairs
@@ -90,34 +94,35 @@ export function buildWorld(scene) {
   for (let z = 50; z < 84; z += 6) st.box(36.1, 1.7, z, 0.05, 0.9, 1.2, GOLD).box(36.07, 1.7, z, 0.06, 0.7, 1.0, '#6a5a8a');
   for (let z = 55; z < 84; z += 7) { st.box(30, 0.7, z, 3, 0.1, 1.2, WOOD2).box(28.8, 0.35, z, 0.1, 0.7, 0.1, WOOD).box(31.2, 0.35, z, 0.1, 0.7, 0.1, WOOD); for (const dx of [-1, 0, 1]) { st.box(30 + dx, 0.45, z - 1.0, 0.4, 0.08, 0.4, '#8a2a24').box(30 + dx, 0.8, z - 1.2, 0.4, 0.6, 0.06, '#8a2a24'); } rect(28.4, z - 1.3, 31.6, z + 0.7); }
   st.box(22, 0.9, 46, 1.2, 1.8, 3, WOOD).box(22.65, 1.0, 46, 0.05, 1.3, 2.4, '#9a7a40'); rect(21, 44, 23, 48); // bookcase
-  for (let x = 24; x < 34; x += 2.5) { st.cyl(x, 0.45, 42.2, 0.32, 0.9, WOOD2, 10).cyl(x, 0.2, 42.2, 0.33, 0.05, '#2a2a2a', 10).cyl(x, 0.7, 42.2, 0.33, 0.05, '#2a2a2a', 10); B(x, 42.2); }
+  for (let x = 24; x < 34; x += 2.5) { if (A.barrel) { putH('barrel', x, 42.2, 0.95, rnd() * 6); B(x, 42.2); continue; } st.cyl(x, 0.45, 42.2, 0.32, 0.9, WOOD2, 10).cyl(x, 0.2, 42.2, 0.33, 0.05, '#2a2a2a', 10).cyl(x, 0.7, 42.2, 0.33, 0.05, '#2a2a2a', 10); B(x, 42.2); }
   // gate frame
   wb.tbox(X1, WH + 0.6, 64, 0.8, 1.2, 9.4, BRICK, 0, 1.3);
   // Ward towers (east), hollow octagons with props
   octTower(towers[0][0], towers[0][1], 6.5, Math.PI * 0.82); octTower(towers[1][0], towers[1][1], 6.5, -Math.PI * 0.82);
   for (const [cx, cz] of towers) { for (let i = 0; i < 6; i++) st.box(cx + 2.5, 0.2 + i * 0.4, cz - 2 + i * 0.35, 1.4, 0.08, 0.3, WOOD2).box(cx + 1.8, 1.2, cz - 1, 0.08, 2.4, 0.08, WOOD).box(cx + 3.2, 1.2, cz - 1, 0.08, 2.4, 0.08, WOOD);
-    st.cyl(cx - 2, 0.4, cz + 2.4, 0.3, 0.8, WOOD2, 10).cyl(cx - 1.3, 0.4, cz + 2.8, 0.3, 0.8, WOOD2, 10).box(cx + 0.5, 0.5, cz + 3, 1.8, 0.1, 0.9, WOOD2).box(cx - 3, 0.35, cz - 2, 0.8, 0.7, 0.8, '#7a5a30');
+    if (A.barrel) { putH('barrel', cx - 2, cz + 2.4, 0.9, 1); putH('barrel', cx - 1.3, cz + 2.8, 0.9, 2); } else st.cyl(cx - 2, 0.4, cz + 2.4, 0.3, 0.8, WOOD2, 10).cyl(cx - 1.3, 0.4, cz + 2.8, 0.3, 0.8, WOOD2, 10); st.box(cx + 0.5, 0.5, cz + 3, 1.8, 0.1, 0.9, WOOD2).box(cx - 3, 0.35, cz - 2, 0.8, 0.7, 0.8, '#7a5a30');
     rect(cx + 1.7, cz - 2.2, cx + 3.3, cz + 0.2); circ(cx - 1.7, cz + 2.6, 0.8); rect(cx - 3.4, cz - 2.4, cx - 2.6, cz - 1.6);
     // statue outside the door
-    const sx = cx - 8.2, sz = cz + (cz < 64 ? 4.5 : -4.5); st.box(sx, 0.4, sz, 1.1, 0.8, 1.1, '#6e6c68').cyl(sx, 1.25, sz, 0.22, 0.9, '#8a8884', 8, 0, 0, 0, 1.2).sph(sx, 1.85, sz, 0.17, '#8a8884').cyl(sx + 0.25, 1.4, sz + 0.1, 0.04, 1.4, '#8a8884', 5, 0, 0.3); rect(sx - 0.6, sz - 0.6, sx + 0.6, sz + 0.6); }
+    const sx = cx - 8.2, sz = cz + (cz < 64 ? 4.5 : -4.5); st.box(sx, 0.4, sz, 1.1, 0.8, 1.1, '#6e6c68'); if (A.knight) { const ks = size('knight'), kk = 2.2 / ks.y; putB('knight', sx, sz, ks.x * kk, 2.2, ks.z * kk, Math.PI / 2, 0.85, 0.8); } else st.cyl(sx, 1.25, sz, 0.22, 0.9, '#8a8884', 8, 0, 0, 0, 1.2).sph(sx, 1.85, sz, 0.17, '#8a8884').cyl(sx + 0.25, 1.4, sz + 0.1, 0.04, 1.4, '#8a8884', 5, 0, 0.3); rect(sx - 0.6, sz - 0.6, sx + 0.6, sz + 0.6); }
   // Fountain
-  st.cyl(56, 0.3, 40, 3.2, 0.6, STONE, 16).cyl(56, 0.55, 40, 2.8, 0.06, '#3a78b8', 16).cyl(56, 1.0, 40, 0.5, 1.0, STONE, 10).cyl(56, 1.55, 40, 1.4, 0.2, STONE, 14).cyl(56, 1.67, 40, 1.2, 0.05, '#4a8ac8', 14).cyl(56, 2.2, 40, 0.25, 1.0, STONE, 8).sph(56, 2.8, 40, 0.3, '#5a9ad0');
+  if (A.fountain) putB('fountain', 56, 40, 6.8, 3.4, 6.8); else st.cyl(56, 0.3, 40, 3.2, 0.6, STONE, 16).cyl(56, 0.55, 40, 2.8, 0.06, '#3a78b8', 16).cyl(56, 1.0, 40, 0.5, 1.0, STONE, 10).cyl(56, 1.55, 40, 1.4, 0.2, STONE, 14).cyl(56, 1.67, 40, 1.2, 0.05, '#4a8ac8', 14).cyl(56, 2.2, 40, 0.25, 1.0, STONE, 8).sph(56, 2.8, 40, 0.3, '#5a9ad0');
   circ(56, 40, 3.3); mm.push({ t: 'fount', x: 56, z: 40 });
+  if (A.stall) { for (const [x, z, r] of [[46.8, 37, Math.PI / 2], [46.8, 43, Math.PI / 2], [65.2, 37, -Math.PI / 2], [65.2, 43, -Math.PI / 2]]) { putB('stall', x, z, 3.2, 3, 2.2, r); rect(x - 1.3, z - 1.4, x + 1.3, z + 1.4); } }
   // hedges like a formal garden along the road
-  const bush = (x, z, s = 0.75) => { st.sph(x, 0.55 * s, z, 0.8 * s, '#2e4a16', 0.85).sph(x - 0.25 * s, 0.75 * s, z + 0.2 * s, 0.5 * s, '#38561c', 0.9).sph(x + 0.3 * s, 0.7 * s, z - 0.15 * s, 0.45 * s, '#26400f', 0.9); circ(x, z, 0.75 * s); };
+  const bush = (x, z, s = 0.75) => { if (A.oak) { putB('oak', x, z, 1.7 * s, 1.15 * s, 1.7 * s, rnd() * 6, 0.95, -0.25 * s); circ(x, z, 0.75 * s); return; } st.sph(x, 0.55 * s, z, 0.8 * s, '#2e4a16', 0.85).sph(x - 0.25 * s, 0.75 * s, z + 0.2 * s, 0.5 * s, '#38561c', 0.9).sph(x + 0.3 * s, 0.7 * s, z - 0.15 * s, 0.45 * s, '#26400f', 0.9); circ(x, z, 0.75 * s); };
   for (const z of [47, 49.5, 52, 54.5]) { bush(51.2, z); bush(60.8, z); } for (const z of [73, 75.5, 78]) { bush(51.2, z); bush(60.8, z); }
   bush(62, 59.5, 0.9); bush(62, 69, 0.9); bush(50, 69, 0.9); bush(52.5, 58.2, 0.9);
   // houses (cottages)
-  const house = (x, z, w, dd, roof) => { wb.tbox(x, 1.25, z, w, 2.5, dd, BRICK, 0, 1.3); prism(st, x, 2.5, z, w + 0.5, 1.6, dd + 0.6, roof); st.box(x, 0.85, z + dd / 2 + 0.03, 0.9, 1.7, 0.06, WOOD2).box(x - w / 3, 1.5, z + dd / 2 + 0.03, 0.6, 0.6, 0.04, '#d8c070').box(x + w / 3, 1.5, z + dd / 2 + 0.03, 0.6, 0.6, 0.04, '#d8c070');
+  const house = (x, z, w, dd, roof) => { if (A.cottage) { putB('cottage', x, z, w + 0.8, 4.8, dd + 0.8); rect(x - w / 2 - 0.3, z - dd / 2 - 0.3, x + w / 2 + 0.3, z + dd / 2 + 0.3); mm.push({ t: 'house', x, z, w, d: dd }); return; } wb.tbox(x, 1.25, z, w, 2.5, dd, BRICK, 0, 1.3); prism(st, x, 2.5, z, w + 0.5, 1.6, dd + 0.6, roof); st.box(x, 0.85, z + dd / 2 + 0.03, 0.9, 1.7, 0.06, WOOD2).box(x - w / 3, 1.5, z + dd / 2 + 0.03, 0.6, 0.6, 0.04, '#d8c070').box(x + w / 3, 1.5, z + dd / 2 + 0.03, 0.6, 0.6, 0.04, '#d8c070');
     rect(x - w / 2 - 0.3, z - dd / 2 - 0.3, x + w / 2 + 0.3, z + dd / 2 + 0.3); mm.push({ t: 'house', x, z, w, d: dd }); };
   house(36, 98, 6, 5, '#6a3a24'); house(46, 106, 5, 4, SLATE); house(28, 108, 5, 4, '#6a3a24'); house(70, 104, 6, 4, SLATE); house(96, 60, 6, 5, '#6a3a24'); house(100, 74, 5, 6, SLATE); house(70, 22, 6, 5, '#6a3a24');
   // chapel + graveyard
-  wb.tbox(92, 2.2, 24, 8, 4.4, 12, BRICK, 0, 1.3); prism(st, 92, 4.4, 24, 12.4, 3, 8.6, SLATE); wb.tbox(92, 4, 30.6, 3, 8, 3, BRICK, 0, 1.3); st.cone(92, 10, 30.6, 2.2, 4, SLATE, 4, Math.PI / 4).box(92, 12.4, 30.6, 0.12, 1, 0.12, GOLD).box(92, 12.6, 30.6, 0.6, 0.12, 0.12, GOLD);
-  st.box(92, 1.4, 32.15, 1.6, 2.8, 0.08, WOOD2); rect(87.6, 17.6, 96.4, 32.4); mm.push({ t: 'house', x: 92, z: 25, w: 8, d: 15 });
+  if (A.chapel) { const cs = size('chapel'); putB('chapel', 92, 25, cs.x > cs.z ? 14 : 9, 7.5, cs.x > cs.z ? 9 : 14, cs.x > cs.z ? Math.PI / 2 : 0); } else { wb.tbox(92, 2.2, 24, 8, 4.4, 12, BRICK, 0, 1.3); prism(st, 92, 4.4, 24, 12.4, 3, 8.6, SLATE); wb.tbox(92, 4, 30.6, 3, 8, 3, BRICK, 0, 1.3); st.cone(92, 10, 30.6, 2.2, 4, SLATE, 4, Math.PI / 4).box(92, 12.4, 30.6, 0.12, 1, 0.12, GOLD).box(92, 12.6, 30.6, 0.6, 0.12, 0.12, GOLD);
+  st.box(92, 1.4, 32.15, 1.6, 2.8, 0.08, WOOD2); } rect(87.6, 17.6, 96.4, 32.4); mm.push({ t: 'house', x: 92, z: 25, w: 8, d: 15 });
   const fence = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(x1 - x0, z1 - z0); for (let i = 0; i <= L; i += 1.5) { const px = x0 + (x1 - x0) * i / L, pz = z0 + (z1 - z0) * i / L; st.box(px, 0.45, pz, 0.12, 0.9, 0.12, WOOD); }
     st.box((x0 + x1) / 2, 0.65, (z0 + z1) / 2, 0.06, 0.08, L, WOOD2, a).box((x0 + x1) / 2, 0.35, (z0 + z1) / 2, 0.06, 0.08, L, WOOD2, a); for (let i = 0; i <= L; i += 0.5) B(x0 + (x1 - x0) * i / L, z0 + (z1 - z0) * i / L); };
   fence(86, 34, 104, 34); fence(86, 34, 86, 46); fence(104, 34, 104, 46); fence(86, 46, 93, 46); fence(97, 46, 104, 46);
-  for (let z = 36.5; z < 45; z += 2.6) for (let x = 88.5; x < 103; x += 2.4) if (rnd() < 0.8) { const r = (rnd() - 0.5) * 0.3; st.box(x, 0.45, z, 0.6, 0.9, 0.16, '#7e7e78', r).cyl(x, 0.9, z, 0.3, 0.16, '#7e7e78', 10, r, Math.PI / 2); B(x, z); }
+  for (let z = 36.5; z < 45; z += 2.6) for (let x = 88.5; x < 103; x += 2.4) if (rnd() < 0.8) { const r = (rnd() - 0.5) * 0.3; if (A.grave) putH('grave', x, z, 1.15 + rnd() * 0.2, r); else st.box(x, 0.45, z, 0.6, 0.9, 0.16, '#7e7e78', r).cyl(x, 0.9, z, 0.3, 0.16, '#7e7e78', 10, r, Math.PI / 2); B(x, z); }
   // farm + windmill
   fence(77, 89, 95, 89); fence(77, 89, 77, 107);
   [[88, 92], [90, 100]].forEach(([x, z]) => { st.cyl(x, 0.6, z, 1.0, 1.2, '#c8a848', 10).cone(x, 1.5, z, 1.0, 0.7, '#c0a040', 10); circ(x, z, 1.1); });
@@ -129,7 +134,7 @@ export function buildWorld(scene) {
   for (const s of [-1, 1]) { st.box((bx0 + bx1) / 2, 0.85, bz + s * 2.1, bx1 - bx0, 0.1, 0.1, WOOD); for (let x = bx0; x <= bx1; x += 1.7) st.box(x, 0.5, bz + s * 2.1, 0.14, 0.9, 0.14, WOOD); }
   for (let z = bz - 2; z <= bz + 2; z++) for (let x = Math.floor(bx0); x <= bx1; x++) blocked[z * W + x] = 0;
   // lamps & barrels
-  const lamp = (x, z) => { st.cyl(x, 1.2, z, 0.06, 2.4, '#2a2a2a', 6).box(x, 2.5, z, 0.3, 0.36, 0.3, '#e8c870').cone(x, 2.8, z, 0.26, 0.25, '#2a2a2a', 4, Math.PI / 4); B(x, z); };
+  const lamp = (x, z) => { if (A.lamp) { putH('lamp', x, z, 2.9); B(x, z); return; } st.cyl(x, 1.2, z, 0.06, 2.4, '#2a2a2a', 6).box(x, 2.5, z, 0.3, 0.36, 0.3, '#e8c870').cone(x, 2.8, z, 0.26, 0.25, '#2a2a2a', 4, Math.PI / 4); B(x, z); };
   [[50.5, 36], [61.5, 36], [50.5, 44], [61.5, 44], [52, 68], [60, 60]].forEach(([x, z]) => lamp(x, z));
   // trees
   const trees = [];
@@ -141,7 +146,7 @@ export function buildWorld(scene) {
     trees.push([x, z, 0.85 + rnd() * 0.45, rnd() * 6, rnd() < 0.3 ? 1 : 0]); circ(x, z, 0.6); }
   for (let z = 0; z < W; z++) for (let x = 0; x < W; x++) if (Math.min(x, z, W - 1 - x, W - 1 - z) < 4) blocked[z * W + x] = 1;
   // small rocks & daisies (3D)
-  for (let i = 0; i < 50; i++) { const x = 6 + rnd() * (W - 12), z = 6 + rnd() * (W - 12); if (!free(x, z)) continue; st.dodo(x, 0.1, z, 0.25 + rnd() * 0.25, '#6e6c66', 0.55, rnd()); }
+  for (let i = 0; i < 50; i++) { const x = 6 + rnd() * (W - 12), z = 6 + rnd() * (W - 12); if (!free(x, z)) continue; if (A.rock) putH('rock', x, z, 0.35 + rnd() * 0.35, rnd() * 6); else st.dodo(x, 0.1, z, 0.25 + rnd() * 0.25, '#6e6c66', 0.55, rnd()); }
   scene.add(st.mesh());
   const wallMat = new THREE.MeshLambertMaterial({ map: brickTexture(), vertexColors: true }); scene.add(wb.mesh(wallMat));
   // instanced trees: leafy oak (clustered spheres) and darker yew
@@ -149,7 +154,14 @@ export function buildWorld(scene) {
   const tB = new Builder().cyl(0, 0.6, 0, 0.14, 1.2, '#3e2c1a', 7).cone(0, 1.7, 0, 1.0, 1.6, '#1e3a1a', 9).cone(0, 2.5, 0, 0.78, 1.4, '#244420', 9).cone(0, 3.2, 0, 0.5, 1.1, '#2a4e24', 9);
   const mk = (bld, list) => { const im = new THREE.InstancedMesh(bld.geo(), MAT, Math.max(1, list.length)); const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
     list.forEach(([x, z, s, r], i) => { m.compose(new THREE.Vector3(x, 0, z), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r), new THREE.Vector3(s, s * (0.9 + rnd() * 0.2), s)); im.setMatrixAt(i, m); const k = 0.85 + rnd() * 0.3; im.setColorAt(i, c.setRGB(k, k, k)); }); scene.add(im); };
-  mk(tA, trees.filter(t => !t[4])); mk(tB, trees.filter(t => t[4]));
+  if (A.oak && A.yew) { for (const t of trees) putH(t[4] ? 'yew' : 'oak', t[0], t[1], (t[4] ? 3.8 : 3.3) * t[2], t[3], 0.8 + rnd() * 0.3); }
+  else { mk(tA, trees.filter(t => !t[4])); mk(tB, trees.filter(t => t[4])); }
+  { const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), Y = new THREE.Vector3(0, 1, 0);
+    for (const n in PL) { const g = fit(n, 1); if (!g) continue; const sz = size(n), k = 1 / sz.y; const CH = {};
+      for (const it of PL[n]) { const key = ((it[0] / 28) | 0) + ',' + ((it[1] / 28) | 0); (CH[key] || (CH[key] = [])).push(it); }
+      for (const key in CH) { const L = CH[key]; const im = new THREE.InstancedMesh(g, MAT, L.length);
+        L.forEach(([x, z, w, h, d, ry, tint, y], i) => { m4.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(Y, ry), new THREE.Vector3(w / (sz.x * k), h, d / (sz.z * k))); im.setMatrixAt(i, m4); im.setColorAt(i, c.setRGB(tint, tint, tint)); });
+        im.computeBoundingSphere(); scene.add(im); } } }
   // ---------- minimap (OSRS-style flat colours) ----------
   const M = 448, k = M / W, mc0 = document.createElement('canvas'); mc0.width = mc0.height = M; const mc = mc0.getContext('2d'); mc.drawImage(cv, 0, 0, M, M);
   mc.fillStyle = 'rgba(20,50,10,0.85)'; for (const t of trees) { mc.beginPath(); mc.arc(t[0] * k, t[1] * k, 2.2, 0, 7); mc.fill(); }

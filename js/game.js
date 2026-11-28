@@ -1,6 +1,8 @@
 import * as THREE from './three.module.min.js';
 import { buildWorld, W, SPAWN, REGIONS } from './world.js';
-import { humanoid, weaponMesh, shieldMesh, animHumanoid, enemyPrefab, wardenModel, drakeModel, MAT, Builder } from './models.js';
+import { humanoid, weaponMesh, shieldMesh, animHumanoid, enemyPrefab, wardenModel, drakeModel, MAT, Builder, charModel, animAI } from './models.js';
+import { loadAssets, A, fit } from './assets.js';
+await loadAssets(p => { const el = document.getElementById('loadbar'); if (el) el.style.width = (p * 100) + '%'; });
 import { WEAPONS, EVOS, PASSIVES, ITEMS, ENEMIES, BOSSES, WAVES, EVENTS, QUESTS, CLASSES, META, MAPS, XP_NEXT, icon } from './data.js';
 const $ = s => document.querySelector(s);
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -26,7 +28,7 @@ const world = buildWorld(scene);
 const blocked = world.blocked;
 let camDist = 24;
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); fx.width = w * DPR; fx.height = h * DPR;
-  const k = 0.93; camDist = clamp(Math.max(17.5 / k, 12 / (camera.aspect * k)), 17, 30); }
+  const k = 0.93; camDist = clamp(Math.max(15 / k, 9 / (camera.aspect * k)), 14, 24); }
 addEventListener('resize', resize); resize();
 // ---------------- textures for fx ----------------
 function ctex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
@@ -35,6 +37,10 @@ const TX = {
   arc: ctex(64, 64, (g) => { for (let x = 0; x < 64; x++) for (let y = 0; y < 64; y++) { const u = x / 63, v = y / 63; const band = Math.max(0, 1 - Math.abs(v - 0.9) / 0.09); const a = band * Math.pow(u, 0.7) * Math.min(1, (1 - u) * 8 + 0.2); g.fillStyle = `rgba(235,235,235,${a})`; g.fillRect(x, y, 1, 1); } }),
   ring: ctex(128, 128, (g) => { g.strokeStyle = 'rgba(160,255,120,.9)'; g.lineWidth = 5; g.beginPath(); g.arc(64, 64, 58, 0, TAU); g.stroke(); for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; g.save(); g.translate(64 + Math.cos(a) * 58, 64 + Math.sin(a) * 58); g.rotate(a); g.fillStyle = 'rgba(120,220,80,.95)'; g.beginPath(); g.moveTo(0, -5); g.lineTo(-10, 0); g.lineTo(0, 5); g.fill(); g.restore(); }
     const r = g.createRadialGradient(64, 64, 20, 64, 64, 60); r.addColorStop(0, 'rgba(120,255,90,0)'); r.addColorStop(1, 'rgba(120,255,90,.25)'); g.fillStyle = r; g.beginPath(); g.arc(64, 64, 58, 0, TAU); g.fill(); }),
+  flame: ctex(32, 64, (g) => { for (let y = 0; y < 64; y++) for (let x = 0; x < 32; x++) { const v = y / 63, u = (x - 15.5) / 15.5; const w = Math.sin(Math.min(1, v * 1.15) * Math.PI * 0.95) * (0.35 + 0.65 * v) ; const d = Math.abs(u) / Math.max(0.01, w); if (d > 1) continue; const a = (1 - d * d) * Math.min(1, (1 - Math.max(0, 0.15 - v) * 6));
+      const t = v * (1 - d * 0.6); const r = 255, gg = Math.round(60 + 190 * t * t), b = Math.round(20 + 120 * Math.max(0, t - 0.7) * 3); g.fillStyle = `rgba(${r},${gg},${b},${a})`; g.fillRect(x, 63 - y, 1, 1); } }),
+  scorch: ctex(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 4, 32, 32, 32); r.addColorStop(0, 'rgba(40,14,4,0.7)'); r.addColorStop(0.6, 'rgba(70,24,6,0.5)'); r.addColorStop(0.85, 'rgba(200,80,10,0.35)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+      for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, d = 6 + Math.random() * 20; g.fillStyle = 'rgba(255,150,40,0.55)'; g.fillRect(32 + Math.cos(a) * d, 32 + Math.sin(a) * d, 2, 2); } }),
   fire: ctex(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 32); r.addColorStop(0, 'rgba(255,240,140,1)'); r.addColorStop(0.4, 'rgba(255,120,20,.85)'); r.addColorStop(0.8, 'rgba(160,30,0,.4)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }),
   bolt: ctex(32, 256, (g) => { g.strokeStyle = '#fff'; g.lineWidth = 3; g.shadowColor = '#a8b8ff'; g.shadowBlur = 8; g.beginPath(); let x = 16; g.moveTo(x, 0); for (let y = 0; y < 256; y += 16) { x = 16 + (Math.random() - 0.5) * 18; g.lineTo(x, y); } g.stroke(); }),
   rays: ctex(256, 256, (g) => { g.translate(128, 128); for (let i = 0; i < 16; i++) { g.rotate(TAU / 16); const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, 'rgba(255,255,220,.9)'); gr.addColorStop(1, 'rgba(255,255,200,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(-3, 0); g.lineTo(-12, 128); g.lineTo(12, 128); g.lineTo(3, 0); g.fill(); } }),
@@ -54,6 +60,7 @@ function unlockAudio() { if (!AC) { try { AC = new (window.AudioContext || windo
 const player = { x: SPAWN.x + 0.5, z: SPAWN.z + 0.5, face: Math.PI, vx: 0, vz: 0, model: null, inv: 0, swing: 0 };
 function makePlayer(cls) {
   if (player.model) scene.remove(player.model);
+  if (A[cls.id]) { const m = charModel(cls.id); scene.add(m); player.model = m; return; }
   const m = humanoid(cls.look); const u = m.userData;
   const wk = { cleaver: 'cleaver', bow: 'bow', staff: 'staff', aura: 'mace', bolt: 'staff' }[cls.weapon];
   const wm = weaponMesh(wk);
@@ -98,7 +105,10 @@ const projMeshes = {
   blade: instPool(new Builder().box(0, 0.05, 0, 0.12, 0.08, 0.9, '#e8eaee').box(0, 0.05, -0.45, 0.2, 0.1, 0.12, '#c9a74a').geo(), MAT, 40),
   meteor: instPool(new THREE.IcosahedronGeometry(0.6, 0), new THREE.MeshBasicMaterial({ color: '#ff7a1a' }), 40),
 };
-const fireGlow = instPool(flatPlane, new THREE.MeshBasicMaterial({ map: TX.fire, color: '#ff8a30', transparent: true, opacity: 0.55, depthWrite: false }), 300);
+const fireGlow = instPool(flatPlane, new THREE.MeshBasicMaterial({ map: TX.scorch, transparent: true, depthWrite: false }), 120);
+const flameGeo = new THREE.PlaneGeometry(1, 1); flameGeo.translate(0, 0.5, 0);
+const flames = instPool(flameGeo, new THREE.MeshBasicMaterial({ map: TX.flame, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), 500);
+const _FQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -1.1);
 const gemMesh = instPool(new THREE.OctahedronGeometry(0.22).scale(1, 1.4, 1), new THREE.MeshBasicMaterial({ color: '#fff' }), 700);
 for (let i = 0; i < 700; i++) gemMesh.setColorAt(i, _C.set('#4ab0ff'));
 const coinMesh = instPool(new THREE.CylinderGeometry(0.22, 0.22, 0.07, 10).rotateX(Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#f0c040', emissive: '#4a3000' }), 200);
@@ -181,7 +191,8 @@ function dropGem(x, z, v) { if (gems.length > 600) { const g = gems[(R() * gems.
 function dropCoin(x, z, v) { gems.push({ x, z, v, t: R() * 6, pull: 0, coin: 1 }); }
 function dropCasket(x, z, elite) {
   const g = new THREE.Group(); g.position.set(x, 0, z);
-  const box = new Builder().box(0, 0.25, 0, 0.8, 0.5, 0.55, '#7a4a24').box(0, 0.58, 0, 0.84, 0.22, 0.58, '#9a6030').box(0, 0.4, 0, 0.86, 0.08, 0.6, '#d8b040').box(0, 0.4, 0.29, 0.16, 0.2, 0.04, '#e8c850').mesh(); box.castShadow = true; g.add(box);
+  let CG = dropCasket.g || (dropCasket.g = fit('casket', 0.7));
+  const box = CG ? new THREE.Mesh(CG, MAT) : new Builder().box(0, 0.25, 0, 0.8, 0.5, 0.55, '#7a4a24').box(0, 0.58, 0, 0.84, 0.22, 0.58, '#9a6030').box(0, 0.4, 0, 0.86, 0.08, 0.6, '#d8b040').box(0, 0.4, 0.29, 0.16, 0.2, 0.04, '#e8c850').mesh(); box.castShadow = true; g.add(box);
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 4, 10, 1, true), new THREE.MeshBasicMaterial({ map: TX.beam, color: elite ? '#ffd860' : '#60ff60', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); beam.position.y = 2; g.add(beam);
   const rays = new THREE.Mesh(flatPlane, addMat(TX.rays, elite ? '#ffd040' : '#60ff60', 0.35)); rays.scale.set(2.6, 1, 2.6); rays.position.y = 0.06; g.add(rays);
   scene.add(g); caskets.push({ x, z, g, rays, elite, t: 0 });
@@ -313,6 +324,7 @@ function syncEnemies(dt) {
   for (const e of enemies) { if (e.dead) continue;
     if (e.boss) { const m = e.model; m.position.set(e.x, 0, e.z); m.rotation.y = e.face; const u = m.userData;
       if (e.boss === 'warden') { animHumanoid(m, dt, e.charge <= 0, 0.7); if (e.charge > 0) { u.swing = 1; u.armR.rotation.x = -2.6 + (1 - e.charge) * 3; } else u.swing = 0; }
+      else if (u.ai) { animAI(m, dt, true, 0.45); u.inner.position.y = 0.6 + Math.sin(u.t * 0.5) * 0.25; }
       else { u.t += dt; u.wl.rotation.z = Math.sin(u.t * 4) * 0.4; u.wr.rotation.z = -Math.sin(u.t * 4) * 0.4; u.body.position.y = 1.2 + Math.sin(u.t * 2) * 0.3; u.legs.forEach((g, i) => g.rotation.x = Math.sin(u.t * 6 + i * Math.PI) * 0.4); m.scale.setScalar(1.5); }
       const fl = e.flash > 0; if (fl !== e._fl) { e._fl = fl; m.traverse(o => { if (o.isMesh) o.material = fl ? FLASH : MAT; }); } continue; }
     const I = EI[e.type]; const i = counts[e.type]++; const s = e.scale; const sp = Math.min(1, Math.hypot(e.vx, e.vz) / 2);
@@ -332,8 +344,13 @@ function syncFx(time) {
   for (const m of meteors) { if (P.meteor >= 39) break; const k = m.t / m.life; _M.compose(_V.set(m.x - 3 * (1 - k), 12 * (1 - k), m.z - 2 * (1 - k)), _Q.identity(), _S.set(1, 1, 1)); projMeshes.meteor.setMatrixAt(P.meteor++, _M); }
   if (run) { const w = run.w.orbit; if (w && w.on > 0 && w.o) for (let i = 0; i < Math.min(39, w.o.n); i++) { const a = w.ang + i / w.o.n * TAU; _M.compose(_V.set(player.x + Math.sin(a) * w.o.rad, 0.9, player.z + Math.cos(a) * w.o.rad), _Q.setFromEuler(_E.set(0, a + Math.PI / 2, 0)), _S.set(1.2, 1.2, 1.2)); projMeshes.blade.setMatrixAt(P.blade++, _M); } }
   for (const k in P) { projMeshes[k].count = P[k]; projMeshes[k].instanceMatrix.needsUpdate = true; }
-  let fi = 0; for (const p of pools) { for (let j = 0; j < 3 && fi < 300; j++) { const s = p.r * 2 * (0.75 + 0.25 * Math.sin(time * 9 + j * 2)); _M.compose(_V.set(p.x + Math.sin(time * 3 + j) * 0.2, 0.1 + j * 0.01, p.z + Math.cos(time * 2 + j) * 0.2), _Q.setFromAxisAngle(_Y, time + j), _S.set(s, 1, s)); fireGlow.setMatrixAt(fi++, _M); } }
-  for (const p of projs) if (p.k === 'fire' && fi < 300) { _M.compose(_V.set(p.x, 0.12, p.z), _Q.identity(), _S.set(0.7, 1, 0.7)); fireGlow.setMatrixAt(fi++, _M); }
+  let fi = 0, fl = 0; for (const p of pools) { if (fi < 120) { _M.compose(_V.set(p.x, 0.07, p.z), _Q.identity(), _S.set(p.r * 2.1, 1, p.r * 2.1)); fireGlow.setMatrixAt(fi++, _M); }
+    if (!p.seed) p.seed = 1 + Math.random() * 1000; const n = Math.min(12, Math.max(4, Math.round(p.r * p.r * 1.4)));
+    for (let j = 0; j < n && fl < 500; j++) { const h1 = Math.sin(p.seed * (j + 1) * 12.9898) * 43758.5453, h2 = Math.sin(p.seed * (j + 1) * 78.233) * 12543.123; const a = (h1 - Math.floor(h1)) * TAU, d = Math.sqrt(h2 - Math.floor(h2)) * p.r * 0.85;
+      const fk = 0.7 + 0.3 * Math.sin(time * 13 + j * 2.1) + 0.15 * Math.sin(time * 23 + j); const fade = Math.min(1, p.life * 2); const hh = (0.55 + 0.35 * ((j * 7) % 3) / 2) * fk * fade * (1 - d / p.r * 0.35);
+      _M.compose(_V.set(p.x + Math.cos(a) * d, 0.05, p.z + Math.sin(a) * d), _FQ, _S.set(hh * 0.9, hh * 1.5, 1)); flames.setMatrixAt(fl++, _M); } }
+  for (const p of projs) if (p.k === 'fire' && fl < 500) { _M.compose(_V.set(p.x, p.y - 0.2, p.z), _FQ, _S.set(0.45, 0.7, 1)); flames.setMatrixAt(fl++, _M); }
+  flames.count = fl; flames.instanceMatrix.needsUpdate = true;
   fireGlow.count = fi; fireGlow.instanceMatrix.needsUpdate = true;
   let gi = 0, ci = 0, hi = 0; for (const g of gems) { if (g.coin === 2) { if (hi < 60) { _M.compose(_V.set(g.x, 0.5 + Math.sin(g.t * 3) * 0.1, g.z), _Q.setFromAxisAngle(_Y, g.t * 2), _S.set(1.3, 1.3, 1.3)); heartMesh.setMatrixAt(hi++, _M); } } else if (g.coin) { if (ci < 200) { _M.compose(_V.set(g.x, 0.35 + Math.sin(g.t * 3) * 0.08, g.z), _Q.setFromAxisAngle(_Y, g.t * 3), _S.set(1, 1, 1)); coinMesh.setMatrixAt(ci++, _M); } }
     else if (gi < 700) { const sc = g.v >= 20 ? 1.7 : g.v >= 5 ? 1.3 : 1; _M.compose(_V.set(g.x, 0.4 + Math.sin(g.t * 3) * 0.1, g.z), _Q.setFromAxisAngle(_Y, g.t * 2), _S.set(sc, sc, sc)); gemMesh.setMatrixAt(gi, _M); gemMesh.setColorAt(gi, _C.set(g.v >= 20 ? '#ff4a4a' : g.v >= 5 ? '#4aff7a' : '#4ab0ff')); gi++; } }
@@ -493,5 +510,5 @@ function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.05, (n
   world.wt.offset.y -= dt * 0.06; world.wt.offset.x += dt * 0.01; world.sails.rotation.z += dt * 0.5;
   if (mode === 'run') { updParticles(dt); updFx(dt); }
   syncFx(time); updCamera(dt); renderer.render(scene, camera); drawHits(mode === 'run' ? dt : 0); if (run && mode !== 'over') updHud(dt); }
-window.__game = { sim(n, dt) { for (let i = 0; i < n; i++) { if (mode === 'level') { const pr = c => ({ wup: 0, wnew: run.wOrder.length < 4 ? 1 : 3, pup: 2, pnew: 2, heal: 4, gold: 5 })[c.k]; let bi = 0; curCards.forEach((c, i) => { if (pr(c) < pr(curCards[bi])) bi = i; }); pickCard(bi); } if (mode === 'casket') { const b = document.querySelector('#ok') || document.querySelector('#use'); b && b.click(); } if (mode !== 'run') break; let ax = 0, az = 0; for (const e of enemies) { const dx = player.x - e.x, dz = player.z - e.z, d2 = dx * dx + dz * dz; if (d2 < 36) { ax += dx / d2; az += dz / d2; } } let gb = null, gd = 64; for (const g of gems) { const d = (g.x - player.x) ** 2 + (g.z - player.z) ** 2; if (d < gd) { gd = d; gb = g; } } if (gb) { const d = Math.sqrt(gd) || 1; ax += (gb.x - player.x) / d * 0.15; az += (gb.z - player.z) / d * 0.15; } ax += (56 - player.x) * 0.002; az += (64 - player.z) * 0.002; const l = Math.hypot(ax, az) || 1; joy.on = true; joy.dx = ax / l; joy.dz = az / l; update(dt); } joy.on = false; return { t: run.t | 0, mode, lvl: run.lvl, hp: run.hp | 0, en: enemies.length, kills: run.kills, w: run.wOrder.map(id => id + run.w[id].lv + (run.w[id].evo ? '*' : '')).join(','), p: run.pOrder.map(id => id + run.pas[id]).join(','), boss: run.boss ? run.boss.hp | 0 : -1, hb: JSON.stringify(run.hb), px: player.x | 0, pz: player.z | 0 }; }, get run() { return run; }, get mode() { return mode; }, startRun, toMenu, gainXp: v => gainXp(v), get enemies() { return enemies; }, meta, setT: t => { run.t = t; }, openCasket, addWeapon, get player() { return player; }, renderSlots };
+window.__game = { info() { return { tris: renderer.info.render.triangles, calls: renderer.info.render.calls, geos: renderer.info.memory.geometries }; }, sim(n, dt) { for (let i = 0; i < n; i++) { if (mode === 'level') { const pr = c => ({ wup: 0, wnew: run.wOrder.length < 4 ? 1 : 3, pup: 2, pnew: 2, heal: 4, gold: 5 })[c.k]; let bi = 0; curCards.forEach((c, i) => { if (pr(c) < pr(curCards[bi])) bi = i; }); pickCard(bi); } if (mode === 'casket') { const b = document.querySelector('#ok') || document.querySelector('#use'); b && b.click(); } if (mode !== 'run') break; let ax = 0, az = 0; for (const e of enemies) { const dx = player.x - e.x, dz = player.z - e.z, d2 = dx * dx + dz * dz; if (d2 < 36) { ax += dx / d2; az += dz / d2; } } let gb = null, gd = 64; for (const g of gems) { const d = (g.x - player.x) ** 2 + (g.z - player.z) ** 2; if (d < gd) { gd = d; gb = g; } } if (gb) { const d = Math.sqrt(gd) || 1; ax += (gb.x - player.x) / d * 0.15; az += (gb.z - player.z) / d * 0.15; } ax += (56 - player.x) * 0.002; az += (64 - player.z) * 0.002; const l = Math.hypot(ax, az) || 1; joy.on = true; joy.dx = ax / l; joy.dz = az / l; update(dt); } joy.on = false; return { t: run.t | 0, mode, lvl: run.lvl, hp: run.hp | 0, en: enemies.length, kills: run.kills, w: run.wOrder.map(id => id + run.w[id].lv + (run.w[id].evo ? '*' : '')).join(','), p: run.pOrder.map(id => id + run.pas[id]).join(','), boss: run.boss ? run.boss.hp | 0 : -1, hb: JSON.stringify(run.hb), px: player.x | 0, pz: player.z | 0 }; }, get run() { return run; }, get mode() { return mode; }, startRun, toMenu, gainXp: v => gainXp(v), get enemies() { return enemies; }, meta, setT: t => { run.t = t; }, openCasket, addWeapon, get player() { return player; }, renderSlots };
 toMenu(); $('#loading').remove(); requestAnimationFrame(frame);

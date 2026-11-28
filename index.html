@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Emberkeep">
+<meta name="theme-color" content="#14100a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Emberkeep: Survive the Siege</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<canvas id="fx"></canvas>
+<div id="vig"></div>
+<div id="hud" class="hide">
+  <div id="xpbar"><div id="xpfill"></div><span id="lvl">Level 1</span></div>
+  <div id="slots"><div id="wslots"></div><div id="pslots"></div></div>
+  <div id="timer">0:00</div>
+  <div id="bossbar" class="hide"><div id="bossname"></div><div class="bar"><div id="bossfill"></div></div></div>
+  <div id="tr">
+    <div id="mmwrap"><canvas id="mm" width="240" height="240"></canvas><button id="pausebtn" aria-label="Pause">II</button></div>
+    <div class="stat"><span id="kills">0</span><i data-ic="skull"></i></div>
+    <div class="stat"><span id="coins">0</span><i data-ic="coin"></i></div>
+    <div class="fold" id="qhead">Quests <b>&#9662;</b></div><div id="qlist"></div>
+    <div class="fold" id="dhead">DPS <span id="dpsv">0</span> <b>&#9656;</b></div><div id="dpanel" class="hide"></div>
+  </div>
+  <div id="bottom"><div id="items"></div><div id="hpbar"><div id="hpfill"></div><span id="hptxt">100 / 100</span></div></div>
+  <div id="region"></div>
+</div>
+<div id="joy" class="hide"><div id="knob"></div></div>
+<div id="toasts"></div>
+<div id="screen"></div>
+<div id="loading">Loading Emberkeep...</div>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>

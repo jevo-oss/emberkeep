@@ -85,7 +85,7 @@ export function buildArena(scene, theme) {
     else { put(R() < 0.6 ? 'rockL' : 'rock', x, z, 1.4 * s + 0.6, R() * 6, [1.05, 0.88, 0.62]); } }
   for (let i = 0; i < 70; i++) { const x = 8 + R() * 96, z = 8 + R() * 96; if (!free(x, z) || nearC(x, z, 7)) continue; const s = 0.5 + R() * 0.9; put('rock', x, z, s, R() * 6, theme === 'frost' ? [0.8, 0.9, 1.05] : theme === 'desert' ? [1.05, 0.9, 0.65] : [0.8, 0.78, 0.72]); if (s > 0.9) circ(x, z, s * 0.45); }
   if (A.bush && theme !== 'desert') for (let i = 0; i < (theme === 'jungle' ? 160 : 40); i++) { const x = 6 + R() * 100, z = 6 + R() * 100; if (!free(x, z) || nearC(x, z, 6)) continue; put('bush', x, z, 0.9 + R() * 0.8, R() * 6, theme === 'frost' ? [0.7, 0.85, 0.8] : theme === 'wilds' ? [0.55, 0.45, 0.35] : [0.8, 1, 0.7]); }
-  if (A.bone && (theme === 'crypt' || theme === 'wilds' || theme === 'desert')) for (let i = 0; i < 90; i++) { const x = 6 + R() * 100, z = 6 + R() * 100; if (!free(x, z)) continue; put(['bone', 'bone2', 'skull', 'ribcage'][(R() * 4) | 0], x, z, 0.3 + R() * 0.3, R() * 6, [0.95, 0.92, 0.85]); }
+  if (A.bone && (theme === 'crypt' || theme === 'wilds' || theme === 'desert')) for (let i = 0; i < 24; i++) { const x = 6 + R() * 100, z = 6 + R() * 100; if (!free(x, z)) continue; put(R() < 0.5 ? 'skull' : 'ribcage', x, z, 0.35 + R() * 0.25, R() * 6, [0.62, 0.58, 0.52]); }
   // ---------- build meshes ----------
   const root = new THREE.Group(); scene.add(root);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color(), Y = new THREE.Vector3(0, 1, 0);

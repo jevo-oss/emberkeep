@@ -2,8 +2,8 @@
 import * as THREE from './three.module.min.js';
 import { Builder, MAT, MATI, rnd } from './models.js';
 import { A, fit, size } from './assets.js';
-import { grassDetail, stoneDetail } from './textures.js';
-import { W } from './world.js?v=8';
+import { grassDetail, stoneDetail } from './textures.js?v=11';
+import { W } from './world.js?v=11';
 function hash(x, z) { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); }
 function vnoise(x, z) { const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi; const u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
   return (hash(xi, zi) * (1 - u) + hash(xi + 1, zi) * u) * (1 - v) + (hash(xi, zi + 1) * (1 - u) + hash(xi + 1, zi + 1) * u) * v; }
@@ -83,18 +83,13 @@ export function buildArena(scene, theme) {
   for (let i = 0; i < nTrees * 3 && trees.length < nTrees + 400; i++) { const x = 8 + R() * 96, z = 8 + R() * 96; if (nearC(x, z, 9)) continue; addTree(x, z, 0.8 + R() * 0.6); }
   for (const [x, z, s] of trees) { if (T.tree) put(T.tree, x, z, (T.tree === 'oak' ? 4.6 : 4.4) * s, R() * 6.3, T.treeTint.map(v => v * (0.85 + R() * 0.3)));
     else { put(R() < 0.6 ? 'rockL' : 'rock', x, z, 1.4 * s + 0.6, R() * 6, [1.05, 0.88, 0.62]); } }
-  for (let i = 0; i < 70; i++) { const x = 8 + R() * 96, z = 8 + R() * 96; if (!free(x, z) || nearC(x, z, 7)) continue; const s = 0.5 + R() * 0.9; put('rock', x, z, s, R() * 6, theme === 'frost' ? [0.8, 0.9, 1.05] : theme === 'desert' ? [1.05, 0.9, 0.65] : [0.8, 0.78, 0.72]); if (s > 0.9) circ(x, z, s * 0.45); }
   if (A.bush && theme !== 'desert') for (let i = 0; i < (theme === 'jungle' ? 160 : 40); i++) { const x = 6 + R() * 100, z = 6 + R() * 100; if (!free(x, z) || nearC(x, z, 6)) continue; put('bush', x, z, 0.9 + R() * 0.8, R() * 6, theme === 'frost' ? [0.7, 0.85, 0.8] : theme === 'wilds' ? [0.55, 0.45, 0.35] : [0.8, 1, 0.7]); }
-  if (A.bone && (theme === 'crypt' || theme === 'wilds' || theme === 'desert')) for (let i = 0; i < 24; i++) { const x = 6 + R() * 100, z = 6 + R() * 100; if (!free(x, z)) continue; put(R() < 0.5 ? 'skull' : 'ribcage', x, z, 0.35 + R() * 0.25, R() * 6, [0.62, 0.58, 0.52]); }
   // ---------- build meshes ----------
   const root = new THREE.Group(); scene.add(root);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color(), Y = new THREE.Vector3(0, 1, 0);
   for (const n in PL) { const geo = fit(n, 1); if (!geo) continue; const L = PL[n]; const im = new THREE.InstancedMesh(geo, MATI, L.length);
     L.forEach(([x, z, h, ry, t, y], i) => { m4.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(Y, ry), new THREE.Vector3(h, h, h)); im.setMatrixAt(i, m4); im.setColorAt(i, col.setRGB(t[0], t[1], t[2])); }); im.computeBoundingSphere(); root.add(im); }
   if (st.p.length) root.add(st.mesh(MAT));
-  // tufts (merged)
-  if (T.grass > 0 || theme === 'frost' || theme === 'desert') { const tb = new Builder(); const tc = T.tuft; for (let i = 0; i < 900; i++) { const x = 4 + R() * 104, z = 4 + R() * 104; if (!free(x, z)) continue; const s = 0.7 + R() * 0.9;
-      for (let k = 0; k < 4; k++) { const a = k * 1.6 + R(); tb.cone(x + Math.cos(a) * 0.08 * s, 0.15 * s, z + Math.sin(a) * 0.08 * s, 0.05 * s, (0.32 + (k % 2) * 0.12) * s, tc, 3, a, Math.cos(a) * 0.35, Math.sin(a) * 0.35); } } root.add(tb.mesh(MAT)); }
   // lava / water
   const lt = { value: 0 };
   const lavaMat = new THREE.ShaderMaterial({ uniforms: { t: lt }, vertexShader: 'varying vec2 vP; void main(){ vP = position.xz + (modelMatrix * vec4(0.,0.,0.,1.)).xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',

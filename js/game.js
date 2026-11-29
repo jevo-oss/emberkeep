@@ -1,6 +1,6 @@
 import * as THREE from './three.module.min.js';
-import { buildWorld, W, SPAWN, REGIONS } from './world.js?v=8';
-import { buildArena } from './arena.js?v=8';
+import { buildWorld, W, SPAWN, REGIONS } from './world.js?v=11';
+import { buildArena } from './arena.js?v=11';
 import { makeVFX } from './vfx.js?v=8';
 import { MAT, Builder } from './models.js';
 import { loadAssets, A, fit, size, KIT, ETYPE, PLAYER_FILES, makeChar, MATC } from './assets.js';

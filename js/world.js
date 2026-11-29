@@ -1,7 +1,7 @@
 import * as THREE from './three.module.min.js';
 import { Builder, MAT, MATI, prism, rnd } from './models.js';
 import { A, fit, size } from './assets.js';
-import { grassDetail, stoneDetail, stoneBricks, woodPlanks } from './textures.js';
+import { grassDetail, stoneDetail, stoneBricks, woodPlanks } from './textures.js?v=11';
 export const W = 112;
 export const SPAWN = { x: 56, z: 64 };
 const riverX = z => 10.5 + 2 * Math.sin(z / 9) + 1 * Math.sin(z / 21);
@@ -173,8 +173,7 @@ export function buildWorld(scene) {
   for (let z = 2; z < W - 2; z += 1.4) for (const sd of [-1, 1]) if (rnd() < 0.55) { const x = riverX(z) + sd * (RW + 0.2 + rnd() * 0.5); if (Math.abs(z - bz) > 3.5) st.dodo(x, 0, z, 0.22 + rnd() * 0.3, rnd() < 0.5 ? '#5a5852' : '#6e6a62', 0.55, rnd() * 6); }
   // riverside fences (east bank) like a towpath
   for (const [z0, z1] of [[8, bz - 3.5], [bz + 3.5, 60], [66, 104]]) { const pts = []; for (let z = z0; z <= z1; z += 2) pts.push([riverX(z) + RW + 1.5, z]); for (let i = 0; i < pts.length - 1; i++) fence(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]); }
-  // field rocks
-  for (let i = 0; i < 70; i++) { const x = 6 + rnd() * (W - 12), z = 6 + rnd() * (W - 12); if (!free(x, z)) continue; const r = 0.3 + rnd() * 0.45; if (A.rock) { putH(rnd() < 0.6 ? 'rock' : 'rockL', x, z, r * 1.5, rnd() * 6, 0.85 + rnd() * 0.25); if (r > 0.5) B(x, z); shade(x + 0.2, z + 0.25, r * 2.2, 0.3); continue; } st.dodo(x, 0.05, z, r, rnd() < 0.5 ? '#6e6c66' : '#7c7a72', 0.62, rnd() * 6); if (r > 0.5) B(x, z); shade(x + 0.2, z + 0.25, r * 2.2, 0.3); }
+  // field pebbles removed so only XP drops read as loot
   scene.add(st.mesh());
   const wallMat = new THREE.MeshLambertMaterial({ map: stoneBricks(), vertexColors: true }); scene.add(wb.mesh(wallMat));
   // instanced trees: leafy oak (clustered spheres) and darker yew
@@ -193,32 +192,8 @@ export function buildWorld(scene) {
       for (const key in CH) { const L = CH[key]; const im = new THREE.InstancedMesh(g, MATI, L.length);
         L.forEach(([x, z, w, h, d, ry, tint, y], i) => { m4.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(Y, ry), new THREE.Vector3(w / (sz.x * k), h, d / (sz.z * k))); im.setMatrixAt(i, m4); im.setColorAt(i, c.setRGB(tint, tint, tint)); });
         im.computeBoundingSphere(); scene.add(im); } } }
-  // ---------- scatter decoration (instanced): bones, skulls, tufts, flowers, mushrooms ----------
-  // all scatter is merged into static, chunked, opaque meshes (one draw call per visible chunk, frustum culled)
-  const SCB = {}; const _sm = new THREE.Matrix4(), _sq = new THREE.Quaternion(), _se = new THREE.Euler(), _sv = new THREE.Vector3(), _ss = new THREE.Vector3(), _snm = new THREE.Matrix3();
-  const SC = (bld, n, place, sMin = 0.8, sMax = 1.2, tilt = 0) => { let geo = bld.geo(); if (geo.index) geo = geo.toNonIndexed(); const GP = geo.attributes.position, GN = geo.attributes.normal, GC = geo.attributes.color; let got = 0;
-    for (let i = 0; i < n * 6 && got < n; i++) { const pl = place(); if (!pl) continue; got++; const [x, z] = pl, s2 = sMin + rnd() * (sMax - sMin), k = 0.85 + rnd() * 0.3;
-      _sm.compose(_sv.set(x, 0, z), _sq.setFromEuler(_se.set((rnd() - 0.5) * tilt, rnd() * 6.3, (rnd() - 0.5) * tilt)), _ss.set(s2, s2, s2)); _snm.getNormalMatrix(_sm);
-      const key = ((x / 28) | 0) + ',' + ((z / 28) | 0); const B2 = SCB[key] || (SCB[key] = { p: [], n: [], c: [] });
-      for (let v = 0; v < GP.count; v++) { _sv.fromBufferAttribute(GP, v).applyMatrix4(_sm); B2.p.push(_sv.x, _sv.y, _sv.z); _sv.fromBufferAttribute(GN, v).applyMatrix3(_snm).normalize(); B2.n.push(_sv.x, _sv.y, _sv.z); B2.c.push(GC.getX(v) * k, GC.getY(v) * k, GC.getZ(v) * k); } } };
-  const flushSC = () => { for (const key in SCB) { const B2 = SCB[key], g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(B2.p, 3)); g2.setAttribute('normal', new THREE.Float32BufferAttribute(B2.n, 3)); g2.setAttribute('color', new THREE.Float32BufferAttribute(B2.c, 3)); g2.computeBoundingSphere(); scene.add(new THREE.Mesh(g2, MAT)); } };
-  const anyFree = (pad = 0) => () => { const x = 5 + rnd() * (W - 10), z = 5 + rnd() * (W - 10); return free(x, z) && Math.abs(x - riverX(z)) > RW + 0.8 && Math.hypot(x - SPAWN.x, z - SPAWN.z) > 7 ? [x, z] : null; };
-  const nearGrave = () => { const x = 80 + rnd() * 28, z = 30 + rnd() * 22; return free(x, z) ? [x, z] : null; };
-  const ICO0 = new THREE.IcosahedronGeometry(1, 0);
-  class LB extends Builder { sph(x, y, z, r, col, sy = 1, sz = 1) { return this.add(ICO0, col, x, y, z, r, r * sy, r * sz); } hemi(x, y, z, r, col, sy = 1) { return this.add(ICO0, col, x, y, z, r, r * sy * 0.8, r); } }
-  const BONE = '#e8e4d6';
-  const bone = new LB().cyl(0, 0.07, 0, 0.06, 0.6, BONE, 5, 0, Math.PI / 2).sph(0.07, 0.07, -0.32, 0.09, BONE).sph(-0.07, 0.07, -0.32, 0.09, BONE).sph(0.07, 0.07, 0.32, 0.09, BONE).sph(-0.07, 0.07, 0.32, 0.09, BONE);
-  const boneX = new LB(); for (const a of [0.75, -0.75]) { const dx = -Math.sin(a), dz = Math.cos(a); boneX.cyl(0, 0.08 + (a > 0 ? 0.04 : 0), 0, 0.055, 0.56, BONE, 5, 0, Math.PI / 2, a); for (const sg of [-1, 1]) for (const o of [-1, 1]) boneX.sph(dx * 0.3 * sg + dz * 0.06 * o, 0.09, dz * 0.3 * sg - dx * 0.06 * o, 0.085, BONE); }
-  const skull = new LB().sph(0, 0.14, 0, 0.15, BONE, 0.9, 1.1).box(0, 0.06, 0.12, 0.16, 0.08, 0.1, BONE).box(-0.05, 0.15, 0.14, 0.05, 0.05, 0.03, '#2a2622').box(0.05, 0.15, 0.14, 0.05, 0.05, 0.03, '#2a2622');
-  const tuft = new LB(); for (let i = 0; i < 5; i++) { const a = i * 1.3; tuft.cone(Math.cos(a) * 0.1, 0.16, Math.sin(a) * 0.1, 0.05, 0.34 + (i % 2) * 0.12, i % 2 ? '#5a7628' : '#4a6620', 3, a, Math.cos(a) * 0.35, Math.sin(a) * 0.35); }
-  const flower = new LB(); for (const [dx, dz, col] of [[0, 0, '#e8e8e0'], [0.18, 0.1, '#e8c840'], [-0.12, 0.16, '#e8e8e0'], [0.05, -0.18, '#c85a8a']]) flower.cyl(dx, 0.08, dz, 0.012, 0.16, '#4a6a20', 3).sph(dx, 0.17, dz, 0.045, col, 0.6);
-  const mush = new LB().cyl(0, 0.07, 0, 0.03, 0.14, '#e8e0d0', 5).hemi(0, 0.13, 0, 0.09, '#b8302a', 0.7).cyl(0.12, 0.05, 0.05, 0.02, 0.1, '#e8e0d0', 5).hemi(0.12, 0.09, 0.05, 0.06, '#b8302a', 0.7);
-  if (A.bone) { const fl = (n, len) => { const z = size(n); const g = fit(n, z.y * len / Math.max(z.x, z.z)); return { geo: () => g }; };
-    const b1 = fl('bone', 0.75), b2 = fl('bone2', 0.8), sk = fl('skull', 0.34), rib = fl('ribcage', 0.9);
-    SC(b1, 30, nearGrave, 0.8, 1.15); SC(sk, 20, nearGrave, 0.9, 1.2); SC(rib, 14, nearGrave, 0.9, 1.2); } // loose bones on open ground are XP drops now, so decor stays in the graveyard
-  else { SC(bone, 150, anyFree(), 0.95, 1.35); SC(bone, 70, nearGrave, 0.95, 1.3); SC(boneX, 110, anyFree(), 1.0, 1.35); SC(skull, 40, anyFree(), 1.0, 1.3); SC(skull, 25, nearGrave, 0.95, 1.25); }
-  SC(tuft, 1100, anyFree(), 1.0, 1.9); SC(flower, 260, anyFree(), 1.1, 1.6); SC(mush, 70, anyFree(), 1.2, 1.8); flushSC();
-  // foam rings round river rocks
+  // no scattered ground decals (flowers, tufts, mushrooms, bones) — only XP drops should look like loot
+    // foam rings round river rocks
   { const fg = new THREE.RingGeometry(0.85, 1.0, 14).rotateX(-Math.PI / 2); const im = new THREE.InstancedMesh(fg, new THREE.MeshBasicMaterial({ color: '#c8d4e0', transparent: true, opacity: 0.35, depthWrite: false }), Math.max(1, foam.length)); const m = new THREE.Matrix4();
     foam.forEach(([x, z, r], i) => { m.makeScale(r * 1.5, 1, r * 1.5).setPosition(x, 0.07, z); im.setMatrixAt(i, m); }); scene.add(im); }
   // ---------- ground mesh (macro map x detail maps) ----------

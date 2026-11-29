@@ -17,14 +17,12 @@ export function grassDetail(n = 512) {
   const [c, g] = cv(n); g.fillStyle = 'rgb(128,128,128)'; g.fillRect(0, 0, n, n); noiseLayer(g, n, 8, 34); noiseLayer(g, n, 32, 22);
   for (let i = 0; i < 9000; i++) { const x = R() * n, y = R() * n, l = 3 + R() * 7, a = -0.5 + R() * 1.0, v = R() < 0.55 ? 92 + R() * 22 : 150 + R() * 30, gg = v + 6;
     wrap(n, x, y, 10, (X, Y) => { g.strokeStyle = `rgba(${v - 6},${gg},${v - 30},0.75)`; g.lineWidth = 1 + R() * 0.8; g.beginPath(); g.moveTo(X, Y); g.lineTo(X + Math.sin(a) * l, Y - Math.cos(a) * l); g.stroke(); }); }
-  for (let i = 0; i < 140; i++) { const x = R() * n, y = R() * n; wrap(n, x, y, 3, (X, Y) => { g.fillStyle = R() < 0.5 ? 'rgba(170,150,90,0.7)' : 'rgba(70,80,40,0.7)'; g.fillRect(X, Y, 2, 2); }); }
   return tex(c);
 }
 export function stoneDetail(n = 512) { // gravel / packed dirt path
   const [c, g] = cv(n); g.fillStyle = 'rgb(128,128,128)'; g.fillRect(0, 0, n, n); noiseLayer(g, n, 6, 30); noiseLayer(g, n, 24, 26); noiseLayer(g, n, 96, 18);
-  for (let i = 0; i < 1400; i++) { const x = R() * n, y = R() * n, r = 1.5 + R() * R() * 7, v = 120 + R() * 50;
-    wrap(n, x, y, r + 2, (X, Y) => { g.fillStyle = 'rgba(40,40,40,0.45)'; g.beginPath(); g.ellipse(X + 0.8, Y + 1.2, r, r * 0.75, 0, 0, 7); g.fill(); g.fillStyle = `rgb(${v},${v},${v - 4})`; g.beginPath(); g.ellipse(X, Y, r, r * 0.75, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,0.18)'; g.beginPath(); g.ellipse(X - r * 0.25, Y - r * 0.25, r * 0.45, r * 0.3, 0, 0, 7); g.fill(); }); }
-  for (let i = 0; i < 40; i++) { let x = R() * n, y = R() * n; g.strokeStyle = 'rgba(40,40,40,0.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 5; k++) { x += (R() - 0.5) * 18; y += (R() - 0.5) * 18; g.lineTo(x, y); } g.stroke(); }
+  for (let i = 0; i < 400; i++) { const x = R() * n, y = R() * n, r = 1.2 + R() * R() * 5, v = 100 + R() * 24;
+    wrap(n, x, y, r + 2, (X, Y) => { g.fillStyle = 'rgba(40,40,40,0.28)'; g.beginPath(); g.ellipse(X + 0.6, Y + 0.8, r, r * 0.75, 0, 0, 7); g.fill(); g.fillStyle = `rgb(${v},${v},${v - 4})`; g.beginPath(); g.ellipse(X, Y, r, r * 0.75, 0, 0, 7); g.fill(); }); }
   return tex(c);
 }
 // dark grey stone blocks (castle / tower walls), sRGB colour map

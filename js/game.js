@@ -23,7 +23,7 @@ let SANDBOX = false;
 const saveMeta = () => { if (SANDBOX) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(meta)); } catch (e) { } };
 const cond = u => !u || (u[0] === 'beat' ? !!meta.beaten[u[1]] : u[0] === 'kill' ? !!meta.bossKills[u[2]] : u[0] === 'survive' ? (meta.survived[u[1]] || 0) >= u[2] : false);
 const condTxt = u => { if (!u) return ''; const mp = MAPS.find(m => m.id === u[1]); const mn = mp ? mp.name : u[1]; return u[0] === 'beat' ? 'Beat ' + mn : u[0] === 'kill' ? 'Kill ' + ((BOSSES[u[2]] || {}).name || u[2]) + ' (' + mn + ')' : 'Survive ' + Math.round(u[2] / 60) + ' min in ' + mn; };
-const classUnlocked = c => cond(c.unlock);
+const classUnlocked = c => !c.unlock || cond(c.unlock); // starters (no unlock) plus anyone who has earned theirs
 const mapIdx = id => MAPS.findIndex(m => m.id === id);
 const mapUnlocked = m => !m.soon && (m.act === 1 ? (mapIdx(m.id) === 0 || !!meta.beaten[MAPS[mapIdx(m.id) - 1].id]) : !!meta.beaten.jungle);
 const weaponUnlocked = id => cond(WEAPONS[id].unlock) || CLASSES.some(c => c.weapon === id && classUnlocked(c));
@@ -267,10 +267,10 @@ function kill(e) {
   if (e.boss) { run.bossesKilled.push(e.boss); cnt('bosses'); if (run.boss === e) { $('#bossbar').classList.add('hide'); run.boss = null; } if (run.t - e.born < 45) caHit('ca_quick');
     if (e.boss === 'warden') caHit('ca_varric'); rollClog(e.boss);
     burst(e.x, 0.6, e.z, '#ff6a2a', 60, 6); for (let i = 0; i < 12; i++) dropCoin(e.x + (R() - 0.5) * 3, e.z + (R() - 0.5) * 3, 5);
-    dropGem(e.x, e.z, ((BOSSES[e.boss] || {}).xp || 300) * run.endXp, FAM_OF[e.m] || 'bone'); if (e.final) { finalKilled(e); return; } dropCasket(e.x, e.z, 4); toast((BOSSES[e.boss] || {}).name + ' is defeated!'); pickBossBar(); return; }
+    awardKillXp(e); if (e.final) { finalKilled(e); return; } dropCasket(e.x, e.z, 4); toast((BOSSES[e.boss] || {}).name + ' is defeated!'); pickBossBar(); return; }
   burst(e.x, 0.6, e.z, '#b02a1a', 6, 2.5);
   if (e.elite) { dropCasket(e.x, e.z, 2); dropCoin(e.x, e.z, 15); }
-  dropGem(e.x, e.z, e.xp, FAM_OF[e.m] || 'bone');
+  awardKillXp(e);
   const lk = 1 + ST.luck;
   if (R() < 0.05 * lk) dropCoin(e.x + 0.3, e.z, 1);
   else if (!run.inv.stomach && R() < 0.005) gems.push({ x: e.x, z: e.z, v: 20, t: 0, pull: 0, coin: 2 });
@@ -279,8 +279,8 @@ function kill(e) {
 }
 function pickBossBar() { const b = enemies.find(x => x.boss && !x.dead); run.boss = b || null; if (b) { $('#bossname').textContent = BOSSES[b.boss].name; $('#bossbar').classList.remove('hide'); } }
 function rollClog(boss) { const L = CLOG[run.map.id] || []; for (const [b, item, ch] of L) if (b === boss && !meta.clog[item] && !run.clogGot.includes(item) && R() < ch) { run.clogGot.push(item); toast('New collection log item: ' + item + '!'); sfx('lvl'); } }
-// ---------------- XP drops (mirrors the reference: every kill drops bones worth its XP; imps, demons and spirits drop ashes, beasts drop hides;
-// tiers by value 0/20/100/300/1000/3000; capped at 400 per kind, the farthest idle drop absorbs new XP; idle drops gather into piles) ----------------
+// XP: every kill grants its XP instantly (popup). Bones/ashes/hides are a bonus pickup; chance and value rise with size and elites.
+// Run Escape itself drops bones worth e.xp on every kill (that is its XP). Tiers 0/20/100/300/1000/3000, cap 400, piles, magnet: unchanged.
 const DROP_T = [0, 20, 100, 300, 1000, 3000];
 const dropTier = v => { let i = 0; while (i + 1 < DROP_T.length && v >= DROP_T[i + 1]) i++; return i; };
 const FAM_OF = { imp: 'ash', demon: 'ash', wraith: 'ash', skull: 'ash', hound: 'hide', husky: 'hide', bat: 'hide' };
@@ -296,6 +296,13 @@ const DTIER = { bone: [['bone', 1, '#fffaf0', '#f0e6c8'], ['bone2', 1.05, '#fff2
   ash: [['ash', 0.8, '#bdbdbd', '#d8d0c8'], ['ash', 1, '#8a8a94', '#c8c8e0'], ['ash', 1.2, '#c06a48', '#ff8a4a'], ['ash', 1.4, '#8a6ac8', '#c08aff'], ['ash', 1.6, '#f0d070', '#ffd040']],
   hide: [['hide', 0.85, '#ffffff', '#f0d8a8'], ['hide', 1, '#ece4d8', '#fff0d0'], ['hide', 1.15, '#7aa860', '#b4f070'], ['hide', 1.3, '#6a6a80', '#c8b8ff']] };
 const dropDef = g => { const L = DTIER[g.fam] || DTIER.bone; return L[Math.min(L.length - 1, dropTier(g.v))]; };
+function xpPop(x, z, v) { if (!v || hits.length >= 90) return; hits.push({ x, y: 1.45, z, v: '+' + v, t: 0, xp: 1 }); }
+function awardKillXp(e) {
+  const xp = e.boss ? ((BOSSES[e.boss] || {}).xp || 300) * run.endXp : (e.xp || 0);
+  if (xp) { gainXp(xp); xpPop(e.x, e.z, Math.round(xp * ST.xp)); }
+  const ch = e.boss ? 1 : e.elite ? 0.8 : xp >= 30 ? 0.5 : xp >= 16 ? 0.3 : 0.18;
+  if (R() < ch) dropGem(e.x, e.z, xp, FAM_OF[e.m] || 'bone');
+}
 function dropGem(x, z, v, fam = 'bone') { let n = 0, far = null, fd = -1; for (const g of gems) { if (g.coin || g.fam !== fam) continue; n++; if (g.att || g.pile) continue; const d = Math.abs(g.x - player.x) + Math.abs(g.z - player.z); if (d > fd) { fd = d; far = g; } }
   if (n >= 400 && far) { far.x = x; far.z = z; far.v += v; return; } gems.push({ x, z, v, t: R() * 6, pull: 0, coin: 0, fam, att: false, spd: 0, pile: null, rot: R() * TAU }); }
 function dropCoin(x, z, v) { gems.push({ x, z, v, t: R() * 6, pull: 0, coin: 1, att: false, spd: 0, pile: null, rot: R() * TAU }); }
@@ -304,7 +311,7 @@ function gatherPiles() { const L = gems.filter(g => g.coin !== 2 && !g.att && !g
   for (const o of L) { if (used.has(o)) continue; used.add(o); const od = Math.hypot(o.x - player.x, o.z - player.z);
     for (const r of L) { if (used.has(r) || r.coin !== o.coin || r.fam !== o.fam) continue; if (Math.abs(r.x - o.x) > 2 || Math.abs(r.z - o.z) > 2 || Math.hypot(r.x - o.x, r.z - o.z) > 2) continue; if (Math.hypot(r.x - player.x, r.z - player.z) < od) continue; r.pile = o; used.add(r); } } }
 function collectDrop(g) { if (g.coin === 2) { if (!run.inv.stomach) run.hp = Math.min(ST.maxHp, run.hp + ST.maxHp * 0.2); VFX.pop(g.x, g.z, '#ff6a7a'); sfx('coin'); }
-  else if (g.coin) { run.coins += g.v * ST.greed; VFX.pop(g.x, g.z, '#ffd040'); sfx('coin'); } else { gainXp(g.v); VFX.pop(g.x, g.z, dropDef(g)[3]); sfx('gem'); } }
+  else if (g.coin) { run.coins += g.v * ST.greed; VFX.pop(g.x, g.z, '#ffd040'); sfx('coin'); } else { gainXp(g.v); xpPop(g.x, g.z, Math.round(g.v * ST.xp)); VFX.pop(g.x, g.z, dropDef(g)[3]); sfx('gem'); } }
 const CTIER = ['Beginner', 'Easy', 'Medium', 'Hard', 'Elite', 'Master'], CTCOL = ['#c8b89a', '#7aff6a', '#6ab4ff', '#ff6a6a', '#b46aff', '#ffd040'];
 function dropCasket(x, z, tier) {
   tier = clamp(tier + (run.hard ? 1 : 0), 0, 5); toast(`A ${CTIER[tier].toLowerCase()} reward casket drops!`);
@@ -595,7 +602,9 @@ function syncFx(time) {
 }
 function drawHits(dt) { fxc.setTransform(DPR, 0, 0, DPR, 0, 0); fxc.clearRect(0, 0, innerWidth, innerHeight); if (!run || mode === 'menu') return; fxc.textAlign = 'center'; fxc.lineJoin = 'round';
   for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; h.t += dt; if (h.t > 0.7) { hits.splice(i, 1); continue; } _V.set(h.x, h.y * 0.6 + h.t * 0.4, h.z).project(camera); const x = (_V.x + 1) / 2 * innerWidth, y = (1 - _V.y) / 2 * innerHeight;
-    const a = Math.min(1, (0.7 - h.t) * 4); fxc.globalAlpha = a; const r = h.crit ? 10 : 8.5; fxc.fillStyle = h.crit ? '#7a0000' : '#b00a0a'; fxc.strokeStyle = '#2a0000'; fxc.lineWidth = 1.5;
+    const a = Math.min(1, (0.7 - h.t) * 4); fxc.globalAlpha = a;
+    if (h.xp) { fxc.font = '13px Pix, monospace'; fxc.textBaseline = 'middle'; fxc.fillStyle = '#000'; fxc.fillText(h.v, x + 1, y + 1.5); fxc.fillStyle = '#ffe27a'; fxc.fillText(h.v, x, y + 0.5); continue; }
+    const r = h.crit ? 10 : 8.5; fxc.fillStyle = h.crit ? '#7a0000' : '#b00a0a'; fxc.strokeStyle = '#2a0000'; fxc.lineWidth = 1.5;
     fxc.beginPath(); for (let k = 0; k < 10; k++) { const an = k / 10 * TAU, rr = r * (k % 2 ? 0.86 : 1); fxc.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); } fxc.closePath(); fxc.fill(); fxc.stroke();
     fxc.font = h.crit ? '12px Pix, monospace' : '11px Pix, monospace'; fxc.textBaseline = 'middle'; fxc.fillStyle = '#000'; fxc.fillText(h.v, x + 1, y + 1.5); fxc.fillStyle = '#fff'; fxc.fillText(h.v, x, y + 0.5); }
   fxc.globalAlpha = 1;
@@ -828,13 +837,15 @@ function toMenu() { clearRun(); run = null; SANDBOX = false; mode = 'menu'; $('#
   <div class="hint">${isTouch ? 'Drag anywhere to move. Weapons fire on their own.' : 'WASD to move - weapons fire on their own - Esc to pause'}</div>`, false);
   const B = { play: openSelect, sk: () => openSkills(), arm: () => openArmoury(), wd: () => openWardrobe(), qs: openQuestLog, ca: openCAs, cl: openClog, dy: openDiary, cd: () => openCards(), pr: openPremium, st: () => openSettings(toMenu), hw: openHelp };
   for (const k in B) $('#' + k).onclick = B[k]; modalKeys = k => { if (k === 'Enter') openSelect(); }; }
-let selAct = 1;
+let selAct = 1, selStyle;
 function openSelect() { unlockAudio(); const cur = curClass(); let mp = MAPS.find(m => m.id === meta.map) || MAPS[0]; if (!mapUnlocked(mp)) { mp = MAPS[0]; meta.map = mp.id; }
   const beaten = !!meta.beaten[mp.id]; if (!beaten && runMode !== 'normal') runMode = 'normal';
-  const grp = st => CLASSES.filter(c => c.style === st).map(c => `<button class="tile ${c.id === cur.id ? 'on' : ''} ${classUnlocked(c) ? '' : 'lock'}" data-c="${c.id}">${icon(WEAPONS[c.weapon].icon, WEAPONS[c.weapon].color)}${c.name}</button>`).join('');
+  if (!selStyle) selStyle = cur.style || 'melee';
+  const tiles = CLASSES.filter(c => c.style === selStyle).map(c => { const u = classUnlocked(c); return `<button class="tile ${c.id === cur.id ? 'on' : ''} ${u ? '' : 'lock'}" data-c="${c.id}">${icon(WEAPONS[c.weapon].icon, WEAPONS[c.weapon].color)}${c.name}${u ? '' : `<span class="need">${condTxt(c.unlock)}</span>`}</button>`; }).join('');
   const bosses = MAPDATA[mp.id].events.filter(e => e.boss).map(e => (BOSSES[e.boss] || {}).name).filter(Boolean);
   const invL = invLevels(); const prem = meta.prem || {};
-  setScreen(`<div class="sel"><div class="panel left"><h2>Adventurer</h2><div class="cls"><div class="grp">Melee</div>${grp('melee')}<div class="grp">Ranged</div>${grp('ranged')}<div class="grp">Magic</div>${grp('magic')}</div>
+  setScreen(`<div class="sel"><div class="panel left"><h2>Adventurer</h2><div class="tabs">${[['melee', 'Melee'], ['ranged', 'Ranged'], ['magic', 'Magic']].map(([k, n]) => `<button class="tab ${k === selStyle ? 'on' : ''}" data-st="${k}">${n}</button>`).join('')}</div>
+    <div class="cls">${tiles}</div>
     <div class="det"><b>${cur.name}</b> <span style="opacity:.7">${cur.style}</span><br>${cur.desc}<br><span style="color:#5aff5a">${cur.perk}</span>${classUnlocked(cur) ? '' : `<br><span style="color:#ff7a5a">Locked: ${condTxt(cur.unlock)}</span>`}</div></div>
     <div class="panel right"><h2>Map</h2><div class="tabs">${[1, 2].map(a => `<button class="tab ${selAct === a ? 'on' : ''}" data-a="${a}">Act ${a === 1 ? 'I' : 'II'}</button>`).join('')}</div>
     <div class="maps">${MAPS.filter(m => m.act === selAct).map(m => { const u = mapUnlocked(m); return `<button class="tile ${m.id === mp.id ? 'on' : ''} ${u ? '' : 'lock'}" data-m="${m.id}" ${u ? '' : 'disabled'}>${m.name}${meta.beaten[m.id] ? ' ✔' : ''}<br><span style="font-size:10px;opacity:.7">${m.soon ? 'coming soon' : u ? (m.diff.hp > 1 ? 'x' + m.diff.hp + ' HP' : 'Start here') : 'Beat the previous map'}</span></button>`; }).join('')}</div>
@@ -843,9 +854,9 @@ function openSelect() { unlockAudio(); const cur = curClass(); let mp = MAPS.fin
     <div class="sub" style="font-size:12px">${runMode === 'hard' ? 'Hard: tougher foes, twice the elites, +25% coins.' : runMode === 'endless' ? 'Endless: after the final boss, 5-minute rounds that get much harder.' : runMode === 'inv' ? `Invocations: +${(invL * 1.5).toFixed(1)}% coins.` : beaten ? 'Normal run.' : 'Beat this map to unlock Endless, Hard and Invocations.'}</div>
     ${prem.bust ? `<label class="chk"><input type="checkbox" id="bust" ${bustedOn ? 'checked' : ''}> Busted build (sandbox, no rewards)</label>` : ''}
     <div class="selbar"><button class="btn" id="back">Back</button><button class="btn big green" id="go" ${classUnlocked(cur) ? '' : 'disabled'}>Enter ${mp.name}</button></div></div></div>`, true);
-  scr.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = CLASSES.find(x => x.id === b.dataset.c); meta.cls = c.id; saveMeta(); menuPose(); openSelect(); });
+  scr.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = CLASSES.find(x => x.id === b.dataset.c); meta.cls = c.id; selStyle = c.style; saveMeta(); menuPose(); openSelect(); });
   scr.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { meta.map = b.dataset.m; saveMeta(); menuPose(); openSelect(); });
-  scr.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { selAct = +b.dataset.a; openSelect(); }); scr.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { runMode = b.dataset.r; openSelect(); });
+  scr.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { selStyle = b.dataset.st; openSelect(); }); scr.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { selAct = +b.dataset.a; openSelect(); }); scr.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { runMode = b.dataset.r; openSelect(); });
   if ($('#invb')) $('#invb').onclick = openInvocations; if ($('#bust')) $('#bust').onchange = e => { bustedOn = e.target.checked; try { localStorage.setItem('ek_busted', bustedOn ? '1' : ''); } catch (er) { } };
   $('#back').onclick = toMenu; $('#go').onclick = () => { if (classUnlocked(cur)) startRun(); }; modalKeys = k => { if (k === 'Enter' && classUnlocked(cur)) startRun(); if (k === 'Escape') toMenu(); }; }
 function openInvocations() { setScreen(`<div class="modal panel"><h2>Invocations</h2><div class="sub">Make runs harder for more coins (+1.5% per level). Active: ${invLevels()} levels.</div><div class="up">${INVOCATIONS.map(i => `<button class="tile ${meta.inv[i.id] ? 'on' : ''}" data-i="${i.id}"><b>${i.name}</b> <span style="color:var(--yel)">Lv ${i.lv}</span><br>${i.desc}</button>`).join('')}</div><div class="btnrow"><button class="btn" id="back">Done</button></div></div>`);

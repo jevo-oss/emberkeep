@@ -19,11 +19,13 @@ void main(){ vec2 c = position.xy; float cell = iMisc.x; vUv = (uv + vec2(mod(ce
     if (l > 1e-4) { d /= l; vec2 n = vec2(-d.y, d.x); q = d * c.y * iSize * (1.0 + iMisc.w * l) - d * iMisc.w * l * iSize * 0.5 + n * c.x * iSize; } }
   else q = vec2(q.x * cr - q.y * sr, q.x * sr + q.y * cr);
   mv.xy += q; mv.z += iSize * 0.7; gl_Position = projectionMatrix * mv; }`; // pull billboards toward the camera so big puffs don't slice into the ground
-const FS = `uniform sampler2D map; varying vec2 vUv; varying vec4 vCol; void main(){ vec4 t = texture2D(map, vUv); float a = t.a * vCol.a; if (a < 0.004) discard; gl_FragColor = vec4(vCol.rgb * t.rgb, a); }`;
+// v12: uBoost pushes additive cores above 1.0 into the HDR target so only hot centres bloom (threejs-aaa-vfx-builder law 1)
+export const VFXU = { uBoost: { value: 1 } };
+const FS = `uniform sampler2D map; uniform float uBoost; varying vec2 vUv; varying vec4 vCol; void main(){ vec4 t = texture2D(map, vUv); float a = t.a * vCol.a; if (a < 0.004) discard; float hot = smoothstep(0.55, 1.0, t.a * vCol.a); gl_FragColor = vec4(vCol.rgb * t.rgb * mix(1.0, uBoost, hot), a); }`;
 function layer(scene, tex, cap, additive) { const base = new THREE.PlaneGeometry(1, 1); const g = new THREE.InstancedBufferGeometry(); g.index = base.index; g.setAttribute('position', base.attributes.position); g.setAttribute('uv', base.attributes.uv);
   const A = (n, s) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(cap * s), s); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a; };
   const L = { pos: A('iPos', 3), vel: A('iVel', 3), col: A('iCol', 4), misc: A('iMisc', 4), size: A('iSize', 1), n: 0, cap };
-  g.instanceCount = 0; const m = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: { map: { value: tex } }, transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending });
+  g.instanceCount = 0; const m = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: { map: { value: tex }, uBoost: additive ? VFXU.uBoost : { value: 1 } }, transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending });
   const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = additive ? 12 : 11; scene.add(mesh); L.g = g;
   L.put = (x, y, z, vx, vy, vz, size, stretch, r, gg, b, a, cell, flat, rot) => { if (L.n >= cap) return; const i = L.n++; let o = i * 3; L.pos.array[o] = x; L.pos.array[o + 1] = y; L.pos.array[o + 2] = z; L.vel.array[o] = vx; L.vel.array[o + 1] = vy; L.vel.array[o + 2] = vz;
     o = i * 4; L.col.array[o] = r; L.col.array[o + 1] = gg; L.col.array[o + 2] = b; L.col.array[o + 3] = a; L.misc.array[o] = cell; L.misc.array[o + 1] = flat; L.misc.array[o + 2] = rot; L.misc.array[o + 3] = stretch; L.size.array[i] = size; };
@@ -31,11 +33,11 @@ function layer(scene, tex, cap, additive) { const base = new THREE.PlaneGeometry
   return L; }
 // --- slash trail shader: a crescent ribbon whose head sweeps along the arc, bright outer edge, alpha falloff behind the head ---
 const SLASH_VS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-const SLASH_FS = `uniform float uHead, uLen, uAlpha, uDir; uniform vec3 uCol, uEdge; varying vec2 vUv;
+const SLASH_FS = `uniform float uHead, uLen, uAlpha, uDir, uBoost; uniform vec3 uCol, uEdge; varying vec2 vUv;
 void main(){ float u = uDir > 0.0 ? vUv.x : 1.0 - vUv.x; float d = uHead - u; if (d < 0.0) discard; float tail = 1.0 - smoothstep(0.0, uLen, d);
   float v = vUv.y; float body = smoothstep(0.0, 0.6, v) * (1.0 - smoothstep(0.9, 1.0, v)); float edge = smoothstep(0.62, 0.9, v) * (1.0 - smoothstep(0.94, 1.0, v));
   float head = 1.0 - smoothstep(0.0, 0.08, d); float a = (body * 0.75 + edge * 1.25 + head * (0.4 + edge * 0.8)) * tail * uAlpha;
-  vec3 col = mix(uCol, uEdge, edge); gl_FragColor = vec4(col * a, a); }`;
+  vec3 col = mix(uCol, uEdge, edge) * mix(1.0, uBoost, edge * 0.8 + head * 0.5); gl_FragColor = vec4(col * a, a); }`;
 function crescent(arc, r0 = 0.3, seg = 40) { const g = new THREE.BufferGeometry(), p = [], uv = [], idx = [];
   for (let i = 0; i <= seg; i++) { const u = i / seg, a = -arc / 2 + arc * u; const s = Math.sin(a), c = Math.cos(a); const bulge = 1 - 0.18 * Math.pow(Math.abs(u - 0.5) * 2, 2) * (arc < 6 ? 1 : 0);
     p.push(s * r0, 0, c * r0, s * bulge, 0, c * bulge); uv.push(u, 0, u, 1); if (i < seg) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } }
@@ -70,7 +72,9 @@ export function makeVFX(scene) { const tex = atlas(); const ADD = layer(scene, t
   function flush() { ADD.flush(); ALP.flush(); }
   // ---------------- effect recipes ----------------
   function sparks(x, y, z, col, k = 5, sp = 6, dx = 0, dz = 0, size = 0.16, life = 0.22) { for (let i = 0; i < k; i++) { const a = R() * TAU, s = sp * (0.4 + R() * 0.8); emit({ x, y, z, vx: Math.sin(a) * s + dx * sp * 0.6, vy: (R() * 0.8 + 0.2) * sp * 0.5, vz: Math.cos(a) * s + dz * sp * 0.6, life: life * (0.6 + R() * 0.7), s0: size, s1: size * 0.4, col, cell: 1, st: 0.06, drag: 4, grav: 9 }); } }
-  function hit(x, y, z, col, dx = 0, dz = 0, big = false) { if (budget-- <= 0) return; emit({ x, y, z, life: 0.11, s0: big ? 1.1 : 0.7, s1: big ? 1.6 : 1.0, col, a: 0.95 }); emit({ x, y, z, life: 0.07, s0: 0.35, s1: 0.5, col: '#ffffff', a: 1 }); sparks(x, y, z, col, big ? 7 : 4, big ? 8 : 6.5, dx, dz, 0.22, 0.26); }
+  function hit(x, y, z, col, dx = 0, dz = 0, big = false) { if (budget-- <= 0) return; emit({ x, y, z, life: 0.11, s0: big ? 1.1 : 0.7, s1: big ? 1.6 : 1.0, col, a: 0.95 }); emit({ x, y, z, life: 0.08, s0: 0.45, s1: 0.6, col: '#fff8e8', a: 1 });
+    { const l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l; for (const sd of [1, -1]) emit({ x, y, z, vx: (ux * 0.9 - uz * 0.45 * sd) * 9, vy: 0.4, vz: (uz * 0.9 + ux * 0.45 * sd) * 9, life: 0.1, s0: big ? 0.34 : 0.24, s1: 0.06, col: '#fff2c8', cell: 1, st: 0.12, drag: 10 }); }
+    if (big) ring(x, z, 0.2, 1.1, col, 0.22, 0.7); sparks(x, y, z, col, big ? 7 : 4, big ? 8 : 6.5, dx, dz, 0.22, 0.26); }
   function flash(x, y, z, size, col, life = 0.12, a = 1) { emit({ x, y, z, life, s0: size * 0.6, s1: size, col, a }); }
   function ring(x, z, r0, r1, col, life = 0.32, a = 0.8, y = 0.08) { emit({ x, y, z, life, s0: r0 * 2, s1: r1 * 2, col, a, cell: 3, flat: 1, fade: 2 }); }
   function explode(x, z, r, col = '#ff9a3a', smoke = true) { flash(x, 0.6, z, r * 2.6, '#fff6e0', 0.1, 1); emit({ x, y: 0.5, z, life: 0.32, s0: r * 1.4, s1: r * 2.4, col, a: 0.9, fade: 2 }); ring(x, z, r * 0.3, r * 1.15, col, 0.3, 0.9);
@@ -84,7 +88,7 @@ export function makeVFX(scene) { const tex = atlas(); const ADD = layer(scene, t
   const slashGeo = {}, slashPool = [], slashes = [];
   function slash(x, z, y, face, arc, range, col, edge, dir = 1, dur = 0.16, width = 0.32, big = false) { const k = arc.toFixed(2) + '|' + width; const g = slashGeo[k] || (slashGeo[k] = crescent(arc, width));
     let m = slashPool.pop(); if (!m) { m = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: SLASH_VS, fragmentShader: SLASH_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      uniforms: { uHead: { value: 0 }, uLen: { value: 0.6 }, uAlpha: { value: 1 }, uDir: { value: 1 }, uCol: { value: new THREE.Color() }, uEdge: { value: new THREE.Color() } } })); m.renderOrder = 13; m.frustumCulled = false; }
+      uniforms: { uBoost: VFXU.uBoost, uHead: { value: 0 }, uLen: { value: 0.6 }, uAlpha: { value: 1 }, uDir: { value: 1 }, uCol: { value: new THREE.Color() }, uEdge: { value: new THREE.Color() } } })); m.renderOrder = 13; m.frustumCulled = false; }
     m.geometry = g; const U = m.material.uniforms; U.uCol.value.set(col); U.uEdge.value.set(edge); U.uDir.value = dir; U.uLen.value = arc > 6 ? 0.55 : 0.75; U.uHead.value = 0; U.uAlpha.value = 1;
     m.position.set(x, y, z); m.rotation.set(0, face, 0); m.scale.setScalar(range); scene.add(m); slashes.push({ m, t: 0, dur, life: dur + 0.2, len: U.uLen.value, x, z, face, arc, range, dir, edge, big }); }
   function updSlashes(dt, follow) { for (let i = slashes.length - 1; i >= 0; i--) { const s = slashes[i]; s.t += dt; const U = s.m.material.uniforms;
@@ -93,7 +97,9 @@ export function makeVFX(scene) { const tex = atlas(); const ADD = layer(scene, t
       if (s.big && s.t < s.dur && budget > 0) { const u = e, a = s.face + (s.dir > 0 ? -s.arc / 2 + s.arc * u : s.arc / 2 - s.arc * u); const px = s.m.position.x + Math.sin(a) * s.range * 0.92, pz = s.m.position.z + Math.cos(a) * s.range * 0.92;
         emit({ x: px, y: s.m.position.y, z: pz, vx: Math.cos(a) * 2 * s.dir, vz: -Math.sin(a) * 2 * s.dir, vy: 0.5, life: 0.25, s0: 0.14, s1: 0.03, col: s.edge, cell: 1, st: 0.08, drag: 3 }); }
       if (s.t >= s.life) { scene.remove(s.m); slashPool.push(s.m); slashes.splice(i, 1); } } }
+  // drifting embers / motes for atmosphere (1-2 per call, cheap)
+  function embers(x, z, col = '#ffae5a') { const a = R() * TAU, d = 2 + R() * 9; emit({ x: x + Math.sin(a) * d, y: 0.2 + R() * 1.5, z: z + Math.cos(a) * d, vx: (R() - 0.5) * 0.6, vy: 0.35 + R() * 0.5, vz: (R() - 0.5) * 0.6, life: 2.2 + R() * 1.8, s0: 0.07 + R() * 0.06, s1: 0.02, col, a: 0.85, fade: 1 }); }
   function clear() { n = 0; for (const s of slashes) { scene.remove(s.m); slashPool.push(s.m); } slashes.length = 0; }
   const auraMat = new THREE.ShaderMaterial({ vertexShader: SLASH_VS, fragmentShader: AURA_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: { value: 0 }, uEvo: { value: 0 }, uCol: { value: new THREE.Color('#9ae87a') } } });
-  return { emit, update, quad, quadRGB, flush, sparks, hit, flash, ring, explode, magicHit, pop, bolt, slash, updSlashes, clear, auraMat, count: () => n };
+  return { embers, emit, update, quad, quadRGB, flush, sparks, hit, flash, ring, explode, magicHit, pop, bolt, slash, updSlashes, clear, auraMat, count: () => n };
 }

@@ -1,7 +1,8 @@
 import * as THREE from './three.module.min.js';
+import { enhance } from './look.js?v=12';
 import { Builder, MAT, MATI, prism, rnd } from './models.js';
 import { A, fit, size } from './assets.js';
-import { grassDetail, stoneDetail, stoneBricks, woodPlanks } from './textures.js?v=11';
+import { grassDetail, stoneDetail, stoneBricks, woodPlanks } from './textures.js?v=12';
 export const W = 112;
 export const SPAWN = { x: 56, z: 64 };
 const riverX = z => 10.5 + 2 * Math.sin(z / 9) + 1 * Math.sin(z / 21);
@@ -175,7 +176,7 @@ export function buildWorld(scene) {
   for (const [z0, z1] of [[8, bz - 3.5], [bz + 3.5, 60], [66, 104]]) { const pts = []; for (let z = z0; z <= z1; z += 2) pts.push([riverX(z) + RW + 1.5, z]); for (let i = 0; i < pts.length - 1; i++) fence(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]); }
   // field pebbles removed so only XP drops read as loot
   scene.add(st.mesh());
-  const wallMat = new THREE.MeshLambertMaterial({ map: stoneBricks(), vertexColors: true }); scene.add(wb.mesh(wallMat));
+  const wallMat = new THREE.MeshLambertMaterial({ map: stoneBricks(), vertexColors: true }); enhance(wallMat, 'world'); scene.add(wb.mesh(wallMat));
   // instanced trees: leafy oak (clustered spheres) and darker yew
   const ICO = new THREE.IcosahedronGeometry(1, 0);
   const tA = new Builder().cyl(0, 0.8, 0, 0.17, 1.6, '#4a3420', 6, 0, 0, 0, 0.65).cyl(0.25, 1.5, 0, 0.06, 0.7, '#4a3420', 5, 0, 0, -0.8)
@@ -206,6 +207,7 @@ export function buildWorld(scene) {
       vec3 gd = (texture2D(tG, du).rgb + texture2D(tG, du * 0.37 + 0.31).rgb) * 0.5; vec3 sd = (texture2D(tS, du * 1.25).rgb + texture2D(tS, du * 0.41 + 0.6).rgb) * 0.5;
       float gw = clamp((mc.g - max(mc.r, mc.b)) * 30.0 - 0.1, 0.0, 1.0);
       diffuseColor.rgb *= mc.rgb * mix(sd, gd, gw) * 2.0;`); };
+  enhance(gmat, 'ground');
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(W, W), gmat); ground.rotation.x = -Math.PI / 2; ground.position.set(W / 2, 0, W / 2); scene.add(ground);
   const outer = new THREE.Mesh(new THREE.PlaneGeometry(W * 5, W * 5), new THREE.MeshBasicMaterial({ color: '#0e1606' })); outer.rotation.x = -Math.PI / 2; outer.position.set(W / 2, -0.05, W / 2); scene.add(outer);
   // ---------- minimap (OSRS-style flat colours) ----------

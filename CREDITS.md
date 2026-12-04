@@ -48,3 +48,6 @@ https://quaternius.com
 ## Libraries
 - three.js (MIT), including GLTFLoader, SkeletonUtils, BufferGeometryUtils
 - meshoptimizer decoder (MIT)
+
+## Development guidance (MIT)
+The v12 graphics and UI pass followed three agent skills from [threejs-game-skills](https://github.com/majidmanzarpour/threejs-game-skills) by Majid Manzarpour (MIT), vendored under `skills/threejs-game-skills/` with their license. No art comes from that repo; all lighting, post-processing, VFX and UI are original code.

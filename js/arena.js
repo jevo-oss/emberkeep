@@ -1,9 +1,10 @@
 // Themed arenas for the Act I maps beyond Emberkeep. Same 112x112 grid + interface as world.js (blocked, free, minimap, tick).
 import * as THREE from './three.module.min.js';
+import { enhance } from './look.js?v=12';
 import { Builder, MAT, MATI, rnd } from './models.js';
 import { A, fit, size } from './assets.js';
-import { grassDetail, stoneDetail } from './textures.js?v=11';
-import { W } from './world.js?v=11';
+import { grassDetail, stoneDetail } from './textures.js?v=12';
+import { W } from './world.js?v=12';
 function hash(x, z) { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); }
 function vnoise(x, z) { const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi; const u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
   return (hash(xi, zi) * (1 - u) + hash(xi + 1, zi) * u) * (1 - v) + (hash(xi, zi + 1) * (1 - u) + hash(xi + 1, zi + 1) * u) * v; }
@@ -108,6 +109,7 @@ export function buildArena(scene, theme) {
       vec4 mc = texture2D(map, vMapUv); vec2 du = vMapUv * ${(W / 3.5).toFixed(1)};
       vec3 gd = (texture2D(tG, du).rgb + texture2D(tG, du * 0.37 + 0.31).rgb) * 0.5; vec3 sd = (texture2D(tS, du * 1.25).rgb + texture2D(tS, du * 0.41 + 0.6).rgb) * 0.5;
       diffuseColor.rgb *= mc.rgb * mix(mix(vec3(1.0), sd, ${theme === 'frost' ? '0.35' : '0.8'}), gd, ${T.grass.toFixed(2)}) * ${theme === 'frost' ? '1.25' : '1.7'};`); };
+  enhance(gmat, 'ground');
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(W, W), gmat); ground.rotation.x = -Math.PI / 2; ground.position.set(W / 2, 0, W / 2); root.add(ground);
   const outer = new THREE.Mesh(new THREE.PlaneGeometry(W * 5, W * 5), new THREE.MeshBasicMaterial({ color: T.bg })); outer.rotation.x = -Math.PI / 2; outer.position.set(W / 2, -0.05, W / 2); root.add(outer);
   // minimap

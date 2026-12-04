@@ -162,7 +162,7 @@ export function drakeModel() {
 }
 export { rnd };
 // ---------- AI-generated model wrappers ----------
-import { A, fit } from './assets.js';
+import { A, fit } from './assets.js?v=13';
 export const H = { sellsword: 1.8, huntress: 1.8, adept: 1.85, oath: 1.9, storm: 1.85, rat: 0.42, bat: 0.5, imp: 1.0, goblin: 1.15, hound: 0.95, walker: 1.75, skeleton: 1.75, toad: 1.0, wraith: 1.85, knight: 2.0, warden: 4.4, drake: 3.6 };
 export function charModel(name, h = H[name] || 1.8) {
   const root = new THREE.Group(); const inner = new THREE.Group(); root.add(inner);

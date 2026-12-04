@@ -1,8 +1,8 @@
 import * as THREE from './three.module.min.js';
-import { enhance } from './look.js?v=12';
+import { enhance } from './look.js?v=13';
 import { Builder, MAT, MATI, prism, rnd } from './models.js';
-import { A, fit, size } from './assets.js';
-import { grassDetail, stoneDetail, stoneBricks, woodPlanks } from './textures.js?v=12';
+import { A, fit, size } from './assets.js?v=13';
+import { grassDetail, stoneDetail, stoneBricks, woodPlanks } from './textures.js?v=13';
 export const W = 112;
 export const SPAWN = { x: 56, z: 64 };
 const riverX = z => 10.5 + 2 * Math.sin(z / 9) + 1 * Math.sin(z / 21);
@@ -31,12 +31,12 @@ export function buildWorld(scene) {
   const GN = 512, gc = document.createElement('canvas'); gc.width = gc.height = GN; const gx = gc.getContext('2d'); const img = gx.createImageData(GN, GN), d = img.data, GS = GN / W;
   for (let y = 0; y < GN; y++) for (let x = 0; x < GN; x++) { const wx = x / GS, wz = y / GS; const n = fbm(wx / 7, wz / 7), m = vnoise(wx / 1.7, wz / 1.7), dk = fbm(wx / 15 + 3.1, wz / 15 + 7.7);
     let k = 0.62 + n * 0.55 + (m - 0.5) * 0.12; k *= 0.62 + Math.min(1, Math.max(0, (dk - 0.3) * 2.2)) * 0.5; const yl = Math.max(0, n - 0.55) * 0.6;
-    const i = (y * GN + x) * 4; d[i] = (66 + yl * 60) * k + 4; d[i + 1] = 80 * k + 6; d[i + 2] = 14 * k + 2; d[i + 3] = 255; }
+    const i = (y * GN + x) * 4; d[i] = (70 + yl * 110) * k + 4; d[i + 1] = (86 + yl * 50) * k + 6; d[i + 2] = 12 * k + 2; d[i + 3] = 255; }
   gx.putImageData(img, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(gc, 0, 0, N, N);
   const P = v => v * S;
   const fillPoly = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach(([x, z], i) => i ? g.lineTo(P(x), P(z)) : g.moveTo(P(x), P(z))); g.closePath(); g.fill(); };
   const stroke = (pts, w, col) => { g.strokeStyle = col; g.lineWidth = P(w); g.lineCap = g.lineJoin = 'round'; g.beginPath(); pts.forEach(([x, z], i) => i ? g.lineTo(P(x), P(z)) : g.moveTo(P(x), P(z))); g.stroke(); };
-  const PATH = '#45403f', PATHA = a => `rgba(69,64,63,${a})`;
+  const PATH = '#424244', PATHA = a => `rgba(66,66,68,${a})`;
   const road = (pts, w) => { stroke(pts, w + 3.4, 'rgba(18,24,6,0.22)'); stroke(pts, w + 2.2, PATHA(0.16)); stroke(pts, w + 1.4, PATHA(0.3)); stroke(pts, w + 0.7, PATHA(0.55)); stroke(pts, w, PATH); };
   const disc = (x, z, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(P(x), P(z), P(r), 0, 7); g.fill(); };
   const sdisc = (x, z, r) => { disc(x, z, r + 1.6, 'rgba(18,24,6,0.2)'); disc(x, z, r + 1.0, PATHA(0.25)); disc(x, z, r + 0.5, PATHA(0.5)); disc(x, z, r, PATH); };

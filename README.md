@@ -9,7 +9,7 @@ A 15-minute survivor roguelite. Your weapons fire on their own. Pick rarity-roll
 - Game speed 1x / 1.5x / 2x / 3x (button next to Zoom during a run)
 - Demo premium store (no real payment): **Premium** starts every run with a random mega rare; **Busted build** is a no-rewards sandbox with a maxed, evolved build
 
-Built with three.js. Characters, monsters and main props are CC0 (public domain) low-poly packs by Kay Lousberg (KayKit) and Quaternius, recoloured toward a darker palette and baked to small meshopt-compressed GLBs in `models/`. Terrain, buildings, textures, names and code are original. Progress is saved in localStorage. See [CREDITS.md](CREDITS.md).
+Built with three.js. Characters, monsters and main props are CC0 (public domain) low-poly packs by Kay Lousberg (KayKit) and Quaternius (v13: realistic-proportion Quaternius adventurers, humans and skeletons with an old-school stone-panel UI), recoloured and baked to small meshopt-compressed GLBs in `models/`. Terrain, buildings, textures, names and code are original. Progress is saved in localStorage. See [CREDITS.md](CREDITS.md).
 
 - Move: WASD / arrow keys, or drag anywhere on touch screens
 - Consumables: 1-4 or tap the slot

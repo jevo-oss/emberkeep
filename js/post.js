@@ -27,13 +27,14 @@ void main(){ vec2 d = vUv - 0.5; float r2 = dot(d, d);
   vec3 b = texture2D(tB1, vUv).rgb * 0.7 + texture2D(tB2, vUv).rgb * 0.9;
   c += b * uBloom;
   c *= uExp;
-  // split tone: cool shadows, warm ember highlights
+  // v13 OSRS daylight grade: neutral, slightly punchy colour, soft shoulder only on hot VFX, light corner falloff
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   c = mix(vec3(l), c, uSat);
-  c *= mix(vec3(0.92, 0.97, 1.08), vec3(1.06, 1.0, 0.92), smoothstep(0.05, 0.9, l));
-  c = aces(c);
+  c = (c - 0.5) * 1.06 + 0.5;
+  c = mix(c, 1.0 - exp(-c * 1.35) * 0.98, smoothstep(0.75, 1.6, max(c.r, max(c.g, c.b))));
+  c = clamp(c, 0.0, 1.0);
   float vig = smoothstep(0.75, 0.18, r2 * uVig);
-  c *= mix(0.55, 1.0, vig);
+  c *= mix(0.78, 1.0, vig);
   c = mix(c, vec3(0.85, 0.06, 0.03), uHurt * smoothstep(0.08, 0.32, r2) * 0.55);
   c = srgb(c);
   c += (hash(vUv * uRes + fract(uT) * 91.7) - 0.5) * uGrain;
@@ -44,10 +45,10 @@ export function makePost(renderer) {
   const main = mk(gl2 ? 4 : 0, true), half = mk(0, false), q1 = mk(0, false), q2 = mk(0, false), e1 = mk(0, false), e2 = mk(0, false);
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; const sc = new THREE.Scene(); sc.add(quad);
   const M = (fs, u) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false });
-  const mBright = M(BRIGHT, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uThr: { value: 1.0 }, uKnee: { value: 0.35 } });
+  const mBright = M(BRIGHT, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uThr: { value: 1.25 }, uKnee: { value: 0.35 } });
   const mDown = M(DOWN, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() } });
   const mBlur = M(BLUR, { tSrc: { value: null }, uDir: { value: new THREE.Vector2() } });
-  const U = { tScene: { value: main.texture }, tB1: { value: q1.texture }, tB2: { value: e1.texture }, uBloom: { value: 0.55 }, uExp: { value: 1.2 }, uT: { value: 0 }, uHurt: { value: 0 }, uPunch: { value: 0 }, uVig: { value: 1.6 }, uGrain: { value: 0.022 }, uSat: { value: 0.92 }, uRes: { value: new THREE.Vector2() } };
+  const U = { tScene: { value: main.texture }, tB1: { value: q1.texture }, tB2: { value: e1.texture }, uBloom: { value: 0.3 }, uExp: { value: 1.0 }, uT: { value: 0 }, uHurt: { value: 0 }, uPunch: { value: 0 }, uVig: { value: 0.9 }, uGrain: { value: 0.0 }, uSat: { value: 1.12 }, uRes: { value: new THREE.Vector2() } };
   const mComp = M(COMP, U);
   const pass = (mat, target) => { quad.material = mat; renderer.setRenderTarget(target); renderer.render(sc, cam); };
   let W = 1, H = 1;

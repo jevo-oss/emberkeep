@@ -1,14 +1,14 @@
 import * as THREE from './three.module.min.js';
-import { buildWorld, W, SPAWN, REGIONS } from './world.js?v=12';
-import { buildArena } from './arena.js?v=12';
-import { makeVFX, VFXU } from './vfx.js?v=12';
-import { makePost } from './post.js?v=12';
-import { LOOK, enhance } from './look.js?v=12';
+import { buildWorld, W, SPAWN, REGIONS } from './world.js?v=13';
+import { buildArena } from './arena.js?v=13';
+import { makeVFX, VFXU } from './vfx.js?v=13';
+import { makePost } from './post.js?v=13';
+import { LOOK, enhance } from './look.js?v=13';
 import { MAT, MATI, Builder } from './models.js';
-import { loadAssets, A, fit, size, KIT, ETYPE, PLAYER_FILES, makeChar, MATC } from './assets.js';
+import { loadAssets, A, fit, size, KIT, ETYPE, PLAYER_FILES, makeChar, MATC } from './assets.js?v=13';
 await loadAssets(p => { const el = document.getElementById('loadbar'); if (el) el.style.width = (p * 100) + '%'; });
-import { WEAPONS, EVOS, ITEMS, XP_NEXT, icon } from './data.js?v=12';
-import { ENEMIES, BOSSES, MAPDATA, GEAR, SETS, MAPS, PASSIVES, RARITY, CLASSES, SKILLS, DAILY, WEEKLY, MAP_QUESTS, CA_TIERS, CAS, CA_REWARDS, INVOCATIONS, MEGAS, MEGA_MAX, OUTFITS, ACCS, CLOG, CLOG_OUTFIT, PACKS, LORE } from './content.js?v=12';
+import { WEAPONS, EVOS, ITEMS, XP_NEXT, icon } from './data.js?v=13';
+import { ENEMIES, BOSSES, MAPDATA, GEAR, SETS, MAPS, PASSIVES, RARITY, CLASSES, SKILLS, DAILY, WEEKLY, MAP_QUESTS, CA_TIERS, CAS, CA_REWARDS, INVOCATIONS, MEGAS, MEGA_MAX, OUTFITS, ACCS, CLOG, CLOG_OUTFIT, PACKS, LORE } from './content.js?v=13';
 const $ = s => document.querySelector(s);
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 const R = Math.random, TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -42,13 +42,13 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 const post = makePost(renderer); let autoLow = false; const gfxHigh = () => post.enabled && !autoLow && meta.set.gfx !== 'low';
 // mobile DPR cap 1.75 with post on (threejs-aaa-graphics-builder render budget), dynamic res below that
 const DPR_MAX = Math.min(devicePixelRatio || 1, isTouch ? 1.75 : 2); let DPR = DPR_MAX; renderer.setPixelRatio(DPR);
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
+renderer.toneMapping = THREE.NoToneMapping; renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = false;
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#0b1208');
 const camera = new THREE.PerspectiveCamera(50, 1, 0.5, 220);
-// v12 light stack: cool sky fill + warm low key sun for form; rim + ember lantern pool live in look.js
-const hemi = new THREE.HemisphereLight('#9fb4ff', '#3a2e22', 1.0); scene.add(hemi);
-const sun = new THREE.DirectionalLight('#ffc48a', 2.6); sun.castShadow = false; sun.shadow.mapSize.set(isTouch ? 1024 : 2048, isTouch ? 1024 : 2048);
+// v13 light stack: neutral OSRS daylight (white sky fill + soft warm sun); look.js keeps only a faint rim and lantern pool
+const hemi = new THREE.HemisphereLight('#fbf8f0', '#55503f', 1.0); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#fff3dc', 1.75); sun.castShadow = false; sun.shadow.mapSize.set(isTouch ? 1024 : 2048, isTouch ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 90 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.04; scene.add(sun, sun.target);
 let camDist = 24;
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); post.setSize(w * DPR, h * DPR); camera.aspect = w / h; camera.updateProjectionMatrix(); fx.width = w * DPR; fx.height = h * DPR;
@@ -114,7 +114,7 @@ function makePlayer(cls) {
   const m = makeChar(PLAYER_FILES[body] || 'p_sellsword', { runRate: 1.1 }); m.rotation.y = player.face; scene.add(m); player.model = m;
   m.traverse(o => { if (o.isMesh) o.material = PMAT; });
   applyOutfit(meta.outfit[cls.id] || cls.outfit || 'own');
-  const acc = meta.acc[cls.id]; if (acc && acc !== 'none') { let head = null; m.traverse(o => { if (o.isBone && o.name === 'head') head = o; }); const am = accMesh(acc);
+  const acc = meta.acc[cls.id]; if (acc && acc !== 'none') { let head = null; m.traverse(o => { if (o.isBone && /^head$/i.test(o.name)) head = o; }); const am = accMesh(acc);
     if (head && am) { m.updateMatrixWorld(true); const ws = new THREE.Vector3(); head.getWorldScale(ws); const rs = new THREE.Vector3(); m.getWorldScale(rs); am.scale.setScalar(1 / ws.x); am.position.y = 0.62 / ws.y; head.add(am); } }
 }
 function collide(o, r) {
@@ -613,14 +613,17 @@ const UIF = 'ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif'
 function drawHits(dt) { fxc.setTransform(DPR, 0, 0, DPR, 0, 0); fxc.clearRect(0, 0, innerWidth, innerHeight); if (!run || mode === 'menu') return; fxc.textAlign = 'center'; fxc.lineJoin = 'round';
   for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; h.t += dt; if (h.t > 0.7) { hits.splice(i, 1); continue; } _V.set(h.x, h.y * 0.6 + h.t * 0.4, h.z).project(camera); const x = (_V.x + 1) / 2 * innerWidth, y = (1 - _V.y) / 2 * innerHeight;
     const a = Math.min(1, (0.7 - h.t) * 4); fxc.globalAlpha = a;
-    // v12 floating numbers: clean bold outlined digits (no badge), crits larger and ember-gold, damage taken red
-    const pop = 1 + Math.max(0, 0.18 - h.t) * 2.2; fxc.textBaseline = 'middle'; fxc.lineWidth = 2.5; fxc.strokeStyle = 'rgba(10,6,4,.85)';
-    if (h.xp) { fxc.font = '800 10.5px ' + UIF; fxc.strokeText(h.v, x, y); fxc.fillStyle = '#ffe08a'; fxc.fillText(h.v, x, y); continue; }
-    fxc.font = '900 ' + Math.round((h.crit ? 14 : h.me ? 12.5 : 10.5) * pop) + 'px ' + UIF; fxc.strokeText(h.v, x, y);
-    fxc.fillStyle = h.me ? '#ff6b5a' : h.crit ? '#ffc04a' : '#fff6ea'; fxc.fillText(h.v, x, y); }
+    // v13 old-school hitsplats: round red splat (6 soft lobes) with a white pixel-font number; XP gains stay plain gold text
+    fxc.textBaseline = 'middle';
+    if (h.xp) { fxc.font = '13px Pix, monospace'; fxc.fillStyle = '#000'; fxc.fillText(h.v, x + 1, y + 1.5); fxc.fillStyle = '#ffe27a'; fxc.fillText(h.v, x, y + 0.5); continue; }
+    const pop = 1 + Math.max(0, 0.12 - h.t) * 2.5, r = (h.crit ? 10.5 : h.me ? 9.5 : 8.5) * pop, wd = Math.max(0, String(h.v).length - 2) * 2.6;
+    fxc.fillStyle = h.crit ? '#8e0a00' : '#b51208'; fxc.strokeStyle = '#1e0200'; fxc.lineWidth = 1.5; fxc.beginPath();
+    for (let k = 0; k <= 24; k++) { const an = k / 24 * TAU, rr = r * (1 + 0.1 * Math.cos(an * 6)); fxc.lineTo(x + Math.cos(an) * (rr + wd), y + Math.sin(an) * rr * 0.92); }
+    fxc.closePath(); fxc.fill(); fxc.stroke(); fxc.fillStyle = 'rgba(255,120,90,.35)'; fxc.beginPath(); fxc.ellipse(x - r * 0.25, y - r * 0.35, r * 0.45 + wd * 0.5, r * 0.22, 0, 0, TAU); fxc.fill();
+    fxc.font = (h.crit ? '13px' : '11px') + ' Pix, monospace'; fxc.fillStyle = '#000'; fxc.fillText(h.v, x + 1, y + 1.5); fxc.fillStyle = '#fff'; fxc.fillText(h.v, x, y + 0.5); }
   fxc.globalAlpha = 1;
-  for (const e of enemies) { if (!e.elite || e.dead) continue; _V.set(e.x, e.h + 0.5, e.z).project(camera); const x = (_V.x + 1) / 2 * innerWidth, y = (1 - _V.y) / 2 * innerHeight; fxc.fillStyle = 'rgba(10,4,4,.85)'; fxc.fillRect(x - 21, y - 1, 42, 6); fxc.fillStyle = '#ff5a3a'; fxc.fillRect(x - 20, y, 40 * Math.max(0, e.hp / e.maxHp), 4); }
-  _V.set(player.rx ?? player.x, 2.7, player.rz ?? player.z).project(camera); const x = (_V.x + 1) / 2 * innerWidth, y = (1 - _V.y) / 2 * innerHeight; fxc.fillStyle = 'rgba(10,4,4,.85)'; fxc.fillRect(x - 13, y - 1, 26, 5); fxc.fillStyle = '#5a1010'; fxc.fillRect(x - 12, y, 24, 3); fxc.fillStyle = '#ff7a5a'; fxc.fillRect(x - 12, y, 24 * Math.max(0, run.hp / ST.maxHp), 3);
+  for (const e of enemies) { if (!e.elite || e.dead) continue; _V.set(e.x, e.h + 0.5, e.z).project(camera); const x = (_V.x + 1) / 2 * innerWidth, y = (1 - _V.y) / 2 * innerHeight; fxc.fillStyle = '#000'; fxc.fillRect(x - 21, y - 1, 42, 6); fxc.fillStyle = '#e00000'; fxc.fillRect(x - 20, y, 40, 4); fxc.fillStyle = '#00d000'; fxc.fillRect(x - 20, y, 40 * Math.max(0, e.hp / e.maxHp), 4); }
+  _V.set(player.rx ?? player.x, 2.7, player.rz ?? player.z).project(camera); const x = (_V.x + 1) / 2 * innerWidth, y = (1 - _V.y) / 2 * innerHeight; fxc.fillStyle = '#000'; fxc.fillRect(x - 13, y - 1, 26, 5); fxc.fillStyle = '#e00000'; fxc.fillRect(x - 12, y, 24, 3); fxc.fillStyle = '#00d000'; fxc.fillRect(x - 12, y, 24 * Math.max(0, run.hp / ST.maxHp), 3);
 }
 let camT = 0; const camF = { x: 0, z: 0, d: 24 };
 function updCamera(dt) {
@@ -680,7 +683,7 @@ function useItem(i) { if (mode !== 'run') return; const it = run.items[i]; if (!
 function applyItem(it) { if (it === 'keg') blast(player.x, player.z, 6.5, 120 * hpScale(), 'keg'); else if (it === 'draught') { if (!run.inv.stomach) run.hp = Math.min(ST.maxHp, run.hp + ST.maxHp / 2); burst(player.x, 1, player.z, '#ff4a5a', 20); }
   else if (it === 'rime') { run.freezeT = 5; toast('Everything freezes!'); } else if (it === 'lode') { for (const g of gems) if (g.coin !== 2) g.pull = 1; } else if (it === 'fury') { run.furyT = 12; toast('Fury!'); } }
 // ---------------- modals ----------------
-const scr = $('#screen'); const setScreen = (html, dim = true) => { scr.innerHTML = html; scr.classList.toggle('dim', dim); };
+const scr = $('#screen'); const setScreen = (html, dim = true, cls = '') => { scr.innerHTML = html; scr.classList.toggle('dim', dim); scr.classList.toggle('selscr', cls === 'sel'); };
 let modalKeys = null;
 const RKEYS = ['common', 'uncommon', 'rare', 'veryRare'];
 function rollRarity(boost = 0) { const lk = 1 + 2 * Math.max(0, ST ? ST.luck : 0); const w = RKEYS.map((k, i) => RARITY[k].c * (i ? lk * (1 + boost * i) : 1)); let r = R() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < 4; i++) { r -= w[i]; if (r <= 0) return RKEYS[i]; } return 'common'; }
@@ -842,9 +845,9 @@ function menuPose() { const cls = curClass(); useMap(meta.map && MAPS.find(m => 
 function toMenu() { clearRun(); run = null; SANDBOX = false; mode = 'menu'; $('#hud').classList.add('hide'); updSpdBtn(); rotQuests(); menuPose();
   const T = (id, ic, n, col) => `<button class="tile" id="${id}">${icon(ic, col)}${n}</button>`;
   setScreen(`<div class="title"><h1>Emberkeep</h1><p>Survive fifteen minutes, slay the final boss, unlock the next land.</p></div>
-  <div class="mainmenu panel"><div class="row"><button class="btn big" id="play">Play</button></div>
+  <div class="mainmenu panel"><div class="row"><button class="btn big" id="play">Play</button><button class="btn big" id="hw">How to play</button></div>
   <div class="grid5">${T('sk', 'gauntlet', 'Skills')}${T('arm', 'plate', 'Armoury')}${T('wd', 'ring', 'Wardrobe', '#d07aff')}${T('qs', 'scroll', 'Quests')}${T('ca', 'bolt', 'Combat', '#ffe14a')}${T('cl', 'tome', 'Collection log')}${T('dy', 'skull', 'Monster diary')}${T('cd', 'coin', 'Cards')}${T('pr', 'tonic', 'Premium ★', '#ff7aff')}${T('st', 'magnet', 'Settings')}</div>
-  <div class="metaline">${coinsTag()}<span>${meta.tokens} tokens</span><span>Runs ${meta.runs}</span><span>Wins ${meta.wins}</span><span>CA ${caPoints()} pts</span><span>Best ${fmt(meta.best)}</span></div><div class="row"><button class="btn" id="hw">How to play</button></div></div>
+  <div class="metaline">${coinsTag()}<span>${meta.tokens} tokens</span><span>Runs ${meta.runs}</span><span>Wins ${meta.wins}</span><span>CA ${caPoints()} pts</span><span>Best ${fmt(meta.best)}</span></div></div>
   <div class="hint">${isTouch ? 'Drag anywhere to move. Weapons fire on their own.' : 'WASD to move - weapons fire on their own - Esc to pause'}</div>`, false);
   const B = { play: openSelect, sk: () => openSkills(), arm: () => openArmoury(), wd: () => openWardrobe(), qs: openQuestLog, ca: openCAs, cl: openClog, dy: openDiary, cd: () => openCards(), pr: openPremium, st: () => openSettings(toMenu), hw: openHelp };
   for (const k in B) $('#' + k).onclick = B[k]; modalKeys = k => { if (k === 'Enter') openSelect(); }; }
@@ -855,16 +858,16 @@ function openSelect() { unlockAudio(); const cur = curClass(); let mp = MAPS.fin
   const tiles = CLASSES.filter(c => c.style === selStyle).map(c => { const u = classUnlocked(c); return `<button class="tile ${c.id === cur.id ? 'on' : ''} ${u ? '' : 'lock'}" data-c="${c.id}">${icon(WEAPONS[c.weapon].icon, WEAPONS[c.weapon].color)}${c.name}${u ? '' : `<span class="need">${condTxt(c.unlock)}</span>`}</button>`; }).join('');
   const bosses = MAPDATA[mp.id].events.filter(e => e.boss).map(e => (BOSSES[e.boss] || {}).name).filter(Boolean);
   const invL = invLevels(); const prem = meta.prem || {};
-  setScreen(`<div class="sel"><div class="panel left"><h2>Adventurer</h2><div class="tabs">${[['melee', 'Melee'], ['ranged', 'Ranged'], ['magic', 'Magic']].map(([k, n]) => `<button class="tab ${k === selStyle ? 'on' : ''}" data-st="${k}">${n}</button>`).join('')}</div>
+  const nU = CLASSES.filter(classUnlocked).length, nB = MAPS.filter(m => meta.beaten[m.id]).length, cw = WEAPONS[cur.weapon];
+  const modeBtn = (k, n) => `<button class="tab ${runMode === k ? 'on' : ''} ${k !== 'normal' && !beaten ? 'lock' : ''}" data-r="${k}" ${k !== 'normal' && !beaten ? 'disabled' : ''}>${n}<small>${k !== 'normal' && !beaten ? 'Beat the map' : k === 'normal' ? '15 minutes' : k === 'inv' ? invL + ' levels' : 'Unlocked'}</small></button>`;
+  setScreen(`<div class="sel"><div class="panel left"><div class="ph"><h2>Adventurer</h2><span class="cnt">${nU} / ${CLASSES.length}</span></div><div class="tabs">${[['melee', 'Melee'], ['ranged', 'Ranged'], ['magic', 'Magic']].map(([k, n]) => `<button class="tab ${k === selStyle ? 'on' : ''}" data-st="${k}">${n}</button>`).join('')}</div>
     <div class="cls">${tiles}</div>
-    <div class="det"><b>${cur.name}</b> <span style="opacity:.7">${cur.style}</span><br>${cur.desc}<br><span style="color:#5aff5a">${cur.perk}</span>${classUnlocked(cur) ? '' : `<br><span style="color:#ff7a5a">Locked: ${condTxt(cur.unlock)}</span>`}</div></div>
-    <div class="panel right"><h2>Map</h2><div class="tabs">${[1, 2].map(a => `<button class="tab ${selAct === a ? 'on' : ''}" data-a="${a}">Act ${a === 1 ? 'I' : 'II'}</button>`).join('')}</div>
-    <div class="maps">${MAPS.filter(m => m.act === selAct).map(m => { const u = mapUnlocked(m); return `<button class="tile ${m.id === mp.id ? 'on' : ''} ${u ? '' : 'lock'}" data-m="${m.id}" ${u ? '' : 'disabled'}>${m.name}${meta.beaten[m.id] ? ' ✔' : ''}<br><span style="font-size:10px;opacity:.7">${m.soon ? 'coming soon' : u ? (m.diff.hp > 1 ? 'x' + m.diff.hp + ' HP' : 'Start here') : 'Beat the previous map'}</span></button>`; }).join('')}</div>
-    <div class="det"><b>${mp.name}</b><br>${mp.desc}<br><span style="color:var(--yel)">Bosses: ${bosses.join(', ')}</span><br><span style="opacity:.75">Best: ${fmt(meta.survived[mp.id] || 0)}${meta.beaten[mp.id] ? ' · beaten ' + meta.beaten[mp.id] + 'x' : ''}</span></div>
-    <div class="tabs">${[['normal', 'Normal'], ['endless', 'Endless'], ['hard', 'Hard'], ['inv', 'Invocations (' + invL + ')']].map(([k, n]) => `<button class="tab ${runMode === k ? 'on' : ''} ${k !== 'normal' && !beaten ? 'lock' : ''}" data-r="${k}" ${k !== 'normal' && !beaten ? 'disabled title="Beat this map first"' : ''}>${n}</button>`).join('')}${beaten ? '<button class="tab" id="invb">Set invocations</button>' : ''}</div>
-    <div class="sub" style="font-size:12px">${runMode === 'hard' ? 'Hard: tougher foes, twice the elites, +25% coins.' : runMode === 'endless' ? 'Endless: after the final boss, 5-minute rounds that get much harder.' : runMode === 'inv' ? `Invocations: +${(invL * 1.5).toFixed(1)}% coins.` : beaten ? 'Normal run.' : 'Beat this map to unlock Endless, Hard and Invocations.'}</div>
-    ${prem.bust ? `<label class="chk"><input type="checkbox" id="bust" ${bustedOn ? 'checked' : ''}> Busted build (sandbox, no rewards)</label>` : ''}
-    <div class="selbar"><button class="btn" id="back">Back</button><button class="btn big green" id="go" ${classUnlocked(cur) ? '' : 'disabled'}>Enter ${mp.name}</button></div></div></div>`, true);
+    <div class="det seldet">${icon(cw.icon, cw.color)}<div><div class="nm">${cur.name}</div><div class="st">${cur.style[0].toUpperCase() + cur.style.slice(1)}</div>${cur.desc}<br><span class="pk">${cur.perk}</span>${classUnlocked(cur) ? '' : `<br><span class="lk">${condTxt(cur.unlock)} to unlock</span>`}</div></div></div>
+    <div class="panel right"><div class="ph"><h2>Map</h2><span class="cnt">${nB} / ${MAPS.filter(m => !m.soon).length} beaten</span></div><div class="tabs">${[1, 2].map(a => `<button class="tab ${selAct === a ? 'on' : ''}" data-a="${a}">Act ${a === 1 ? 'I' : 'II'}</button>`).join('')}</div>
+    <div class="maps">${MAPS.filter(m => m.act === selAct).map(m => { const u = mapUnlocked(m); return `<button class="tile ${m.id === mp.id ? 'on' : ''} ${u ? '' : 'lock'}" data-m="${m.id}" ${u ? '' : 'disabled'}>${icon(m.icon || 'scroll', u ? null : '#6a5e4e')}<span>${m.name}${meta.beaten[m.id] ? ' ✔' : ''}<span class="ms">${m.soon ? 'Coming soon' : u ? (meta.beaten[m.id] ? 'Beaten ' + meta.beaten[m.id] + 'x' : 'Not beaten yet') : 'Beat the previous map'}</span></span></button>`; }).join('')}</div>
+    <div class="det seldet">${icon(mp.icon || 'scroll')}<div><div class="nm">${mp.name}</div><div class="st">${meta.beaten[mp.id] ? 'Beaten ' + meta.beaten[mp.id] + 'x' : 'Not beaten yet'} · best ${fmt(meta.survived[mp.id] || 0)}</div>${mp.desc}<br><span class="lk">Bosses: ${bosses.join(', ')}</span><br><span style="opacity:.8">${runMode === 'hard' ? 'Hard: tougher foes, twice the elites, +25% coins.' : runMode === 'endless' ? 'Endless: after the final boss, 5-minute rounds that get much harder.' : runMode === 'inv' ? `Invocations: +${(invL * 1.5).toFixed(1)}% coins.` : beaten ? 'Normal run.' : 'Beat this map to unlock Endless, Hard and Invocations.'}</span>${beaten ? '<br><button class="tab" id="invb" style="margin-top:4px">Set invocations</button>' : ''}</div></div>
+    ${prem.bust ? `<label class="chk"><input type="checkbox" id="bust" ${bustedOn ? 'checked' : ''}> Busted build (sandbox, no rewards)</label>` : ''}</div>
+    <div class="selbar panel"><button class="btn" id="back">Back</button><span class="coins">${icon('coin', '#ffd040')}${meta.coins}</span><div class="modes">${modeBtn('normal', 'Normal')}${modeBtn('endless', 'Endless')}${modeBtn('hard', 'Hard')}${modeBtn('inv', 'Invocations')}</div><button class="btn big green" id="go" ${classUnlocked(cur) ? '' : 'disabled'}>Enter ${mp.name}</button></div></div>`, false, 'sel');
   scr.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = CLASSES.find(x => x.id === b.dataset.c); meta.cls = c.id; selStyle = c.style; saveMeta(); menuPose(); openSelect(); });
   scr.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { meta.map = b.dataset.m; saveMeta(); menuPose(); openSelect(); });
   scr.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { selStyle = b.dataset.st; openSelect(); }); scr.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { selAct = +b.dataset.a; openSelect(); }); scr.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { runMode = b.dataset.r; openSelect(); });

@@ -1,10 +1,10 @@
 // Themed arenas for the Act I maps beyond Emberkeep. Same 112x112 grid + interface as world.js (blocked, free, minimap, tick).
 import * as THREE from './three.module.min.js';
-import { enhance } from './look.js?v=12';
+import { enhance } from './look.js?v=13';
 import { Builder, MAT, MATI, rnd } from './models.js';
-import { A, fit, size } from './assets.js';
-import { grassDetail, stoneDetail } from './textures.js?v=12';
-import { W } from './world.js?v=12';
+import { A, fit, size } from './assets.js?v=13';
+import { grassDetail, stoneDetail } from './textures.js?v=13';
+import { W } from './world.js?v=13';
 function hash(x, z) { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); }
 function vnoise(x, z) { const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi; const u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
   return (hash(xi, zi) * (1 - u) + hash(xi + 1, zi) * u) * (1 - v) + (hash(xi, zi + 1) * (1 - u) + hash(xi + 1, zi + 1) * u) * v; }

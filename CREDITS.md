@@ -1,19 +1,30 @@
 # Credits
 
-Emberkeep's code, terrain, buildings, textures, names and writing are original. The 3D models below are third-party and every one is released under **CC0 1.0 Universal (public domain)**. Credit is not required by CC0 but is given gladly. Models were recoloured (darkened and desaturated), simplified and baked to vertex colours for the game.
+Emberkeep's code, terrain, buildings, textures, names and writing are original. The 3D models below are third-party and every one is released under **CC0 1.0 Universal (public domain)**. Credit is not required by CC0 but is given gladly. Models were recoloured, simplified and baked to vertex colours for the game.
 
 ## KayKit by Kay Lousberg (CC0)
 https://kaylousberg.com, https://github.com/KayKit-Game-Assets
 
 | Pack | Used for |
 |---|---|
-| Character Pack: Adventurers 1.0 | Sellsword (Knight), Huntress (Rogue Hooded), Ember Adept and Stormcaller (Mage), Oathkeeper (Barbarian), Sir Varric the Hollow Warden (Knight, 2H sword); all player/boss animations |
-| Character Pack: Skeletons 1.0 | Skeleton (Skeleton Minion + blade), Skeleton knight (Skeleton Warrior + axe and shield), Skeleton Mage (hex adepts, barrow lords) |
+| Character Pack: Adventurers 1.0 | Weapons held by the v13 characters: staff (adepts, stormcallers, cultists), 2H axe (Oathkeeper, blackguards, Sir Varric), 1H crossbow (Huntress) |
 | Dungeon Remastered 1.0 | Caskets (chest, gold chest), barrels, crates, torches |
 | Halloween Bits 1.0 | Bones, skulls, ribcages, gravestones, grave markers, lantern posts, iron fence |
 
 ## Quaternius (CC0), via poly.pizza
 https://quaternius.com
+
+v13 characters (realistic-proportion, fully animated humans and a slim skeleton):
+
+| Model | poly.pizza id | Used for |
+|---|---|---|
+| Hooded Adventurer | y9KWOVG21R | Sellsword and the other melee adventurers; hooded cultists (hex adepts, chaos druids, spitters, Ashrim, the Ashen Zealot) |
+| Adventurer | ZwF0K7WBmu | Huntress / Scout and the other ranged adventurers |
+| Adventurer | 5EGWBMpuXq | Oathkeeper; hill brigands, moor outlaws, sand raiders |
+| King | I1gTjmuK2m | Ember Adept and Stormcaller (recoloured robes + staff); blackguards and armoured bosses; Sir Varric the Hollow Warden |
+| Skeleton | wODZYCgX5Z | Bone sentries, Kessa the Barbed |
+
+Monsters, nature and props:
 
 | Model | poly.pizza id | Used for |
 |---|---|---|
@@ -21,7 +32,6 @@ https://quaternius.com
 | Bat | hNO9XvjlKa | Bat |
 | Demon | LnfIziKv4o | Hearth imp |
 | Spider | yRYJiAJyiM | Spider, bone spider |
-| Orc | 5vO2YJsPEf | Goblin |
 | Wolf | P1gU3Qkr9r | Hound |
 | Zombie | VlXjG0N8Eg | Walker |
 | Frog | 9Z2V8fpazF | Toad |
@@ -50,4 +60,4 @@ https://quaternius.com
 - meshoptimizer decoder (MIT)
 
 ## Development guidance (MIT)
-The v12 graphics and UI pass followed three agent skills from [threejs-game-skills](https://github.com/majidmanzarpour/threejs-game-skills) by Majid Manzarpour (MIT), vendored under `skills/threejs-game-skills/` with their license. No art comes from that repo; all lighting, post-processing, VFX and UI are original code.
+The v12 graphics pass and the v13 old-school stone UI followed three agent skills from [threejs-game-skills](https://github.com/majidmanzarpour/threejs-game-skills) by Majid Manzarpour (MIT), vendored under `skills/threejs-game-skills/` with their license. No art comes from that repo; all lighting, post-processing, VFX and UI are original code. The v13 UI stone textures in `ui/` are procedurally generated for this game. The pixel font is Pixelify Sans (SIL OFL). No RuneScape / Jagex assets, fonts or interface images are used.

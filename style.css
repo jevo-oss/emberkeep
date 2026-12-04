@@ -301,3 +301,9 @@ h1,h2,h3{font-weight:800;letter-spacing:.02em;color:var(--ink);text-shadow:none}
   #pausebtn{width:36px;height:36px}
   .title h1{font-size:44px;letter-spacing:.06em}.title p{font-size:12px}
 }
+/* v12 portrait: compact top controls centred between the weapon slots and the minimap so they never cover slots */
+@media (max-width:700px){
+  #tbtns{right:auto;left:calc(50% + 8px);transform:translateX(-50%);top:calc(18px + var(--sa-t));gap:6px}
+  #spdBtn,#zoombtn{height:30px;font-size:10.5px;padding:0 7px;min-width:34px}
+  #pausebtn{width:34px;height:34px;gap:4px}#pausebtn i{height:13px;width:4px}
+}
